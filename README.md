@@ -1,4 +1,4 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/presentation/banner-dark.svg"><img src="docs/presentation/banner-light.svg" alt="JStudios" width="900"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/presentation/banner-dark.svg"><img src="docs/presentation/banner-light.svg" alt="jstudios-site – JStudios" width="900"></picture></p>
 
 # JStudios
 
@@ -13,6 +13,10 @@ Eigenständige Softwareprojekte und praktische Werkzeuge für Alltag und Lernen.
 | [Skolary](https://github.com/byJStudios/Skolary) | Schulorganisation für Android, Windows und Browser · GPL-3.0-only |
 | [LensLink](https://github.com/byJStudios/LensLink) | Android-Smartphone als Windows-Webcam · Apache-2.0 |
 | [MetaClear](https://jstudios.pages.dev/projects/metaclear/) | Lokales Metadaten-Auditing und Dokumentbereinigung · persönliches Projekt |
+
+## Produktprinzipien
+
+JStudios entwickelt praktische Software für Alltag und Lernen. Skolary, LensLink und MetaClear sind gleichwertige Hauptprojekte. Bei Skolary sind Datenportabilität und unabhängig lesbare Schulunterlagen zentrale Ziele. LensLink verbindet lokale Android-Kameras mit Windows; MetaClear untersucht Dokumente lokal und bereinigt getrennte validierte Kopien. Die jeweiligen Projektseiten erläutern Funktionen, Versionen, Validierung und Lizenzbedingungen.
 
 ## Weitere Projekte
 
@@ -37,6 +41,10 @@ Im Browser http://127.0.0.1:8787/ öffnen.
 Cloudflare Pages: Branch `main`, kein Build-Befehl, Ausgabeordner `site/`. Bestehende Workers-Static-Assets-Konfiguration bleibt erhalten.
 
 [Brand Kit](brand/README.md) · [Branding-Validierung](brand/VALIDATION.md) · [GitHub-Designstandard](docs/GITHUB-DESIGN.md)
+
+## Branding und Deployment
+
+Die originalen Glyphen und die freigegebene Erweiterung sind die verbindliche Designquelle. Alle Wortmarken verwenden ihre originalen Vektorpfade. Die Website enthält ausschließlich die öffentliche Produktpräsentation; private App-Quellen, Zugangsdaten und Nutzerinformationen gehören nicht in dieses Repository. Die Cloudflare-Workers-Static-Assets-Konfiguration bleibt während der Migration verfügbar. Es wird keine kostenpflichtige Domain oder Hosting-Infrastruktur vorausgesetzt.
 
 ## Lizenz & Kontakt
 
