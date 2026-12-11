@@ -19,3 +19,11 @@ Freigegebene Referenz: Skolary v3.1, 11.12.2026.
 - Vorhandene englische und deutsche Sprachfassungen erhalten, sofern projektspezifisch etabliert.
 - Historische und kleine Projekte brauchen weder komplexe Release-Panels noch automatisierte Archivsysteme.
 - Repository-übergreifend keine Änderungen an privaten Projekten oder Quellcode-Freigaben.
+
+## Präzisierungen v3.2
+
+- Bildvergrößerungen verlinken direkt auf die vollständige Bilddatei. Bei Geräte-Mockups bleibt der Geräterahmen sichtbar. Keine GitHub-Dateiansicht als Klickziel.
+- Funktionsübersichten mit Bildern erhalten eine klar abgegrenzte Karten- bzw. Tabellenstruktur. Vorschauausschnitte sollen möglichst keine UI-Elemente halb abschneiden.
+- Keine absoluten Release-Anzahlen in Produkttexten. Das Versionsarchiv bleibt vollständig; interne Validierungszahlen sind davon unabhängig.
+- Zusätzliche Dokumentation erhält kompakte, themeabhängige Banner, soweit technisch sinnvoll. Lizenztexte und rechtliche Bedingungen bleiben inhaltlich unverändert; die kanonischen Lizenzdateien bleiben unangetastet.
+- GitHub-native Bildlinks öffnen eine Bildansicht; ein JavaScript-Lightbox-Overlay wird in README-Dateien nicht vorausgesetzt.
