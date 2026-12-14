@@ -82,7 +82,11 @@ def release(repo, fetcher=fetch):
     source=asset(r"LensLink-"+escaped+r"-source\.zip")
     android=asset(r"LensLink-"+SEMVER+r"-android\.apk")
     av=re.fullmatch(r"LensLink-("+SEMVER+r")-android\.apk",android["name"])[1]
-    return dict(tag=tag,version=v,android_version=av,assets=[installer,portable,source,android],checksums=assets["SHA256SUMS.txt"]["url"])
+    published=r.get("published_at")
+    require(isinstance(published,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z",published),"LensLink: invalid release timestamp")
+    import datetime
+    datetime.datetime.fromisoformat(published.replace("Z","+00:00"))
+    return dict(tag=tag,version=v,android_version=av,assets=[installer,portable,source,android],checksums=assets["SHA256SUMS.txt"]["url"],published_at=published)
 
 class Page(HTMLParser):
     def __init__(self, path):

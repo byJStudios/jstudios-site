@@ -9,7 +9,7 @@ def fake_release(repo, tag, names):
     sums = "".join(hashlib.sha256(n.encode()).hexdigest()+"  "+n+"\n" for n in names).encode()
     assets = [{"name":n,"size":len(n),"state":"uploaded","digest":"sha256:"+hashlib.sha256(n.encode()).hexdigest(),"browser_download_url":BASE+repo+"/releases/download/"+tag+"/"+n} for n in names]
     assets.append({"name":"SHA256SUMS.txt","size":len(sums),"state":"uploaded","digest":"sha256:"+hashlib.sha256(sums).hexdigest(),"browser_download_url":BASE+repo+"/releases/download/"+tag+"/SHA256SUMS.txt"})
-    return {"draft":False,"prerelease":False,"tag_name":tag,"assets":assets},sums
+    return {"draft":False,"prerelease":False,"tag_name":tag,"assets":assets,"published_at":"2026-12-01T21:13:08Z"},sums
 
 class ReleaseAuditTest(unittest.TestCase):
     def setUp(self):
