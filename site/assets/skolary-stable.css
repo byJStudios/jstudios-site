@@ -1,0 +1,30 @@
+/* Skolary Stable content and original showcase media; scoped to Skolary. */
+.skolary-version-note{color:var(--muted);font-size:.83rem!important;line-height:1.55;margin:12px 0 0!important}
+.skolary-major .product-content .download-context{margin-top:8px}
+.skolary-home-preview{min-height:0;padding:clamp(20px,3vw,34px)!important;background:radial-gradient(ellipse at 50% 45%,#202e4580,transparent 70%),#0b0d12}
+.skolary-shot{min-width:0;margin:0;border:1px solid var(--line);border-radius:16px;background:#0b0d12;padding:clamp(10px,1.3vw,18px);overflow:hidden}
+.skolary-shot>a{display:block;text-align:center}.skolary-shot img{display:block;width:100%;height:auto;max-height:650px;object-fit:contain;margin:auto}
+.skolary-shot figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;color:var(--muted);font-size:.82rem;margin-top:12px;line-height:1.45}
+.skolary-shot figcaption strong{color:var(--text);font-size:.9rem}.skolary-shot figcaption span{flex:1 1 100%}
+.skolary-shot figcaption .text-link{font-size:.8rem}
+.skolary-home-shot{width:min(100%,360px);padding:16px 18px}.skolary-home-shot img{height:min(430px,65vw);width:auto;max-width:100%;object-fit:contain}
+.skolary-home-shot figcaption{justify-content:center;text-align:center}
+.skolary-feature-rows{display:grid;gap:30px;margin-top:32px}
+.skolary-feature-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:center;padding-top:24px;border-top:1px solid var(--line)}
+.skolary-feature-row h3{margin:0 0 10px;font-size:clamp(1.13rem,2vw,1.45rem);letter-spacing:-.02em}
+.skolary-feature-row p{color:var(--muted);line-height:1.7;margin:0 0 12px;font-size:.96rem}
+.skolary-feature-row .skolary-portrait{max-width:390px;width:100%;justify-self:center}
+.skolary-feature-row .skolary-pdf{max-width:390px}.skolary-feature-row .skolary-pdf img{max-height:560px}
+.skolary-device-grid{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.skolary-device-grid .skolary-shot{display:flex;flex-direction:column;justify-content:space-between}
+.skolary-device-grid .skolary-shot>a{flex:1;display:grid;place-items:center}
+.skolary-device-grid .skolary-device-phone img,.skolary-device-grid .skolary-device-fold img{max-height:490px;width:auto;max-width:100%;height:100%;object-fit:contain}
+.skolary-device-grid .skolary-device-wide{grid-column:1/-1;width:100%}.skolary-device-grid .skolary-device-wide img{max-height:590px}
+.skolary-appearance{margin-top:30px}.skolary-appearance .tags{margin-bottom:0}
+.skolary-release{grid-template-columns:minmax(0,1.55fr) minmax(0,.45fr)}
+.skolary-platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.skolary-platforms article{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:clamp(15px,2vw,22px);min-width:0}
+.skolary-platforms article:last-child{grid-column:1/-1}.skolary-platforms h3{margin:0 0 7px}.skolary-platforms p{margin:0 0 14px;font-size:.9rem;line-height:1.6}.skolary-platforms .skolary-version{color:var(--accent);font-weight:650;font-size:.88rem}.skolary-platforms .button{margin-top:auto;max-width:100%;gap:8px;text-align:center}
+.skolary-release-links{display:flex;gap:10px 18px;flex-wrap:wrap;margin:15px 0 25px}.skolary-release>div>h3{margin:28px 0 10px;font-size:1.18rem}
+@media(max-width:850px){.skolary-release,.skolary-feature-row{grid-template-columns:1fr}.skolary-home-shot img{height:min(420px,90vw)}.skolary-device-grid .skolary-device-phone img,.skolary-device-grid .skolary-device-fold img{max-height:390px}.skolary-feature-row .skolary-portrait{max-width:450px}}
+@media(max-width:599px){.skolary-device-grid,.skolary-platforms{grid-template-columns:minmax(0,1fr)}.skolary-device-grid .skolary-device-phone img{max-height:460px}.skolary-device-grid .skolary-device-fold img{max-height:480px}.skolary-feature-row .skolary-shot{width:100%}.skolary-home-shot{width:min(100%,310px)}.skolary-home-shot img{height:min(420px,100vw)}.skolary-release .visual-process{gap:8px}}

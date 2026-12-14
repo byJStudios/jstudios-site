@@ -10,13 +10,13 @@ Eigenständige Softwareprojekte und praktische Werkzeuge für Alltag und Lernen.
 
 | Projekt | Beschreibung |
 | --- | --- |
-| [Skolary](https://github.com/byJStudios/Skolary) | Schulorganisation für Android, Windows und Browser · GPL-3.0-only |
+| [Skolary](https://github.com/byJStudios/Skolary) | Schulorganisation für Android, Windows und Browser · Android/Windows v1.0.3 Stable b83, PWA v1.0.4 Stable b84 · GPL-3.0-only |
 | [LensLink](https://github.com/byJStudios/LensLink) | Android-Smartphone als Windows-Webcam · Apache-2.0 |
 | [MetaClear](https://jstudios.pages.dev/projects/metaclear/) | Lokales Metadaten-Auditing und Dokumentbereinigung · persönliches Projekt |
 
 ## Produktprinzipien
 
-JStudios entwickelt praktische Software für Alltag und Lernen. Skolary, LensLink und MetaClear sind gleichwertige Hauptprojekte. Bei Skolary sind Datenportabilität und unabhängig lesbare Schulunterlagen zentrale Ziele. LensLink verbindet lokale Android-Kameras mit Windows; MetaClear untersucht Dokumente lokal und bereinigt getrennte validierte Kopien. Die jeweiligen Projektseiten erläutern Funktionen, Versionen, Validierung und Lizenzbedingungen.
+JStudios entwickelt praktische Software für Alltag und Lernen. Skolary, LensLink und MetaClear sind gleichwertige Hauptprojekte. Bei Skolary sind Datenportabilität, unabhängig lesbare Schulunterlagen und bidirektionaler OneDrive-Abgleich zentrale Prinzipien. [Produktseite und Downloads](https://jstudios.pages.dev/skolary/). LensLink verbindet lokale Android-Kameras mit Windows; MetaClear untersucht Dokumente lokal und bereinigt getrennte validierte Kopien. Die jeweiligen Projektseiten erläutern Funktionen, Versionen, Validierung und Lizenzbedingungen.
 
 ## Weitere Projekte
 

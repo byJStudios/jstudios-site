@@ -9,5 +9,5 @@
  <path d="M-9 96H133L127 103H-3Z" fill="#182030" stroke="#7898c6" stroke-width="1.7"/>
  <g stroke="#a7c7ff" stroke-width="2.4" fill="#22344c"><path d="M39 30v34c0 11 46 11 46 0V30"/><ellipse cx="62" cy="30" rx="23" ry="9"/><path d="M39 47c0 11 46 11 46 0"/></g>
 </g>
-<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#e8efff" font-size="16"><text x="320" y="176">OneDrive</text><text x="320" y="196" fill="#a7c7ff" font-size="13">optional</text><text x="110" y="248">Lokal</text><text x="528" y="248">Lokal</text></g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#e8efff" font-size="16"><text x="320" y="176">OneDrive</text><text x="320" y="196" fill="#a7c7ff" font-size="13">bidirektional</text><text x="110" y="248">Lokal</text><text x="528" y="248">Lokal</text></g>
 </svg>
