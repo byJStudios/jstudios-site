@@ -28,3 +28,6 @@
 .skolary-release-links{display:flex;gap:10px 18px;flex-wrap:wrap;margin:15px 0 25px}.skolary-release>div>h3{margin:28px 0 10px;font-size:1.18rem}
 @media(max-width:850px){.skolary-release,.skolary-feature-row{grid-template-columns:1fr}.skolary-home-shot img{height:min(420px,90vw)}.skolary-device-grid .skolary-device-phone img,.skolary-device-grid .skolary-device-fold img{max-height:390px}.skolary-feature-row .skolary-portrait{max-width:450px}}
 @media(max-width:599px){.skolary-device-grid,.skolary-platforms{grid-template-columns:minmax(0,1fr)}.skolary-device-grid .skolary-device-phone img{max-height:460px}.skolary-device-grid .skolary-device-fold img{max-height:480px}.skolary-feature-row .skolary-shot{width:100%}.skolary-home-shot{width:min(100%,310px)}.skolary-home-shot img{height:min(420px,100vw)}.skolary-release .visual-process{gap:8px}}
+
+/* Native screenshot focus: retain the original PNG as the full-size click target. */
+.skolary-shot:has(img[src$="/attendance-detail.png"]){max-width:530px;width:100%;justify-self:center}
