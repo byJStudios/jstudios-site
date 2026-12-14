@@ -1,0 +1,13 @@
+# Update 10.1 — unified major-project presentation
+Date: 2026-12-14. Parent preview: b61d695be99e1f6cfc9e46386eb4918452bd1a61.
+Scope: DE/EN home and LensLink/MetaClear product heroes. Skolary product page and approved device row remain untouched. All major names and primary calls to action link to the corresponding product page; secondary links lead to downloads or MetaClear availability. Existing versions, licence claims, feature showcases and release automation remain unchanged.
+LensLink: original camera views with a self-authored Silverblue rear-device illustration (not a Samsung press photo). MetaClear: existing tablet frame and original wordmark as a branding visual, alongside the actual Windows screenshot; no Android availability claim. Interactive desktop showcase retains the full framed original and pointer/touch controls.
+Production release remains gated on owner approval and final checks.
+SEO: Google inspection dated 14 December 2026 confirms successful live smartphone fetch, crawl/index allowed, correct declared canonical. Google index reports unknown URL and manual request quota exceeded. Sitemap processing remains unconfirmed. No production SEO configuration change solely to work around quota. Similar pages.dev reports exist but do not establish a confirmed platform-wide block.
+
+## QA and handover
+- 30/30 Chrome render cases on six modified DE/EN routes at 1440, 1024, 768, 390 and 320 px; no overflow, missing images, failed framed hero modal or runtime/network errors. Visual screenshots inspected on desktop and mobile; adjusted logo position so the tablet wordmark is unobscured and strengthened device overlap.
+- All ten project headings linked in both languages. Original Skolary device composition preserved, and all three main CTAs now open their product pages; MetaClear secondary link is availability, not download.
+- Previous Update 10 full-site 90/90, mouse 30/30, isolated emulated touch/pinch 9/9 results remain historical evidence for unchanged interactions; real-device design acceptance for the new heroes is pending.
+- Local candidate: %TEMP%/JStudios-website-20261214/unified10; evidence: qa-unified10/report.json and PNG captures; generator: ~/dev/website-unified10.py and website-unified10-polish.py. No app repository changes or production deployment.
+- Next: verify current PR head, successful CI and Cloudflare preview readback; obtain Julian's visual acceptance before merging. After production, recheck sitemap and Google index; quota is not a release blocker. Keep the existing property and sitemap, no repeated submissions or API misuse.

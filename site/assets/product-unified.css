@@ -1,0 +1,38 @@
+/* Update 10.1 — shared product presentation, preserving Skolary's approved stage. */
+.product-name-link{display:block;width:fit-content;max-width:100%;color:inherit;text-decoration:none}
+.product-name-link:hover{color:inherit}
+.product-name-link:focus-visible{outline-offset:7px}
+.product .product-primary-actions{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin:18px 0 0}
+.product .product-primary-actions .button{margin:0}
+.product .product-primary-actions .text-link{font-size:.88rem}
+.product .product-primary-actions .button.subtle{background:#e5eafa;color:#10131a;border-color:#e5eafa}
+.product .product-primary-actions .button.subtle:hover{background:#fff}
+.lenslink-major .unified-major-image{background:radial-gradient(ellipse at 50% 50%,#26395555,transparent 74%),#0d1017}
+.unified-stage{width:100%;max-width:760px;margin:0 auto;min-width:0}
+.unified-stage-body{position:relative;isolation:isolate;aspect-ratio:1.48;min-width:0}
+.unified-stage-body>a{position:absolute;display:block;color:inherit;transition:none;max-width:100%;border-radius:8px}
+.unified-stage-body>a img{display:block;width:100%;height:auto;filter:drop-shadow(0 13px 15px #000b);transition:filter .22s ease,transform .22s ease}
+.unified-stage-body .stage-live{width:82%;right:0;top:1%;z-index:1}
+.unified-stage-body .stage-live img,.unified-stage-body .stage-analysis img{border:1px solid #46536a;border-radius:10px}
+.unified-stage-body .stage-rear{width:24%;left:0;bottom:1%;z-index:2}
+.unified-stage-body .stage-tablet{width:81%;right:0;top:0;z-index:1;aspect-ratio:1.56590331}
+.unified-stage-body .stage-tablet .stage-brand-screen{position:absolute;left:1.884953%;top:2.951654%;width:96.197595%;height:94.045802%;display:grid;justify-items:center;align-content:start;padding-top:13%;background:radial-gradient(ellipse at center,#171d2d,#000 73%);border-radius:1.6% / 2.4%;overflow:hidden}
+.unified-stage-body .stage-tablet .stage-brand-screen img{width:65%;filter:none}
+.unified-stage-body .stage-tablet .stage-tablet-frame{position:absolute;inset:0;pointer-events:none}
+.unified-stage-body .stage-analysis{width:64%;left:0;bottom:0;z-index:2}
+.unified-stage-caption{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 13px;color:var(--muted);font-size:.8rem;margin:14px 0 0;text-align:center}
+.unified-stage-caption a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.unified-stage-body>a:focus-visible{z-index:5}
+@media(hover:hover) and (pointer:fine){
+.unified-stage-body>a:hover{z-index:5}
+.unified-stage-body:has(>a:hover)>a:not(:hover){filter:blur(2px) brightness(.72)}
+.unified-stage-body>a:hover img{transform:translateY(-3px)}
+.unified-stage-body>a.stage-tablet:hover img{transform:none}
+}
+.unified-stage-body:has(>a:focus-visible)>a:not(:focus-visible){filter:blur(2px) brightness(.72)}
+@media(prefers-reduced-motion:reduce){.unified-stage-body>a img{transition:none!important;transform:none!important}}
+html:not(.motion-enabled) .unified-stage-body>a img{transition:none;transform:none}
+@media(max-width:599px){.unified-stage-body{aspect-ratio:1.32}.unified-stage-body .stage-live{width:81%;top:6%}.unified-stage-body .stage-rear{width:27%;bottom:3%}.unified-stage-body .stage-analysis{width:68%}.unified-stage-body .stage-tablet{width:87%}.product .product-primary-actions{gap:10px 14px}.unified-stage-caption{font-size:.75rem}}
+/* Same section surfaces and reading rhythm as Skolary; retain unique content grids. */
+.lenslink-stable-hero .unified-stage{align-self:center}
+.desktop-showcase .sk-showcase-header h3{margin:0}

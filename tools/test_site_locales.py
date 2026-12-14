@@ -1,5 +1,6 @@
 """Offline contract checks for static bilingual pages and indexing."""
 import unittest
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -87,6 +88,37 @@ class Locales(unittest.TestCase):
                     self.assertTrue(target.is_file() or (target / "index.html").is_file())
                     if path in self.pages and u.fragment:
                         self.assertIn(unquote(u.fragment), self.pages[path].ids)
+
+    def test_major_project_links(self):
+        for prefix in ("", "en/"):
+            s = (SITE / prefix / "index.html").read_text(encoding="utf-8")
+            cards = re.findall(r'<article\b[^>]*>.*?</article>', s, re.S)
+            linked = []
+            for card in cards:
+                title = re.search(r'<h3[^>]*>\s*<a class="product-name-link" href="([^"]+)"', card)
+                if title:
+                    linked.append(title[1])
+                if re.search(r'class="product [^"]*major', card):
+                    self.assertIsNotNone(title)
+                    actions = re.search(r'<div class="product-primary-actions"><a class="button" href="([^"]+)"', card)
+                    self.assertIsNotNone(actions)
+                    self.assertEqual(actions[1], title[1])
+            self.assertEqual(len(linked), 10)
+            self.assertEqual(len(set(linked)), 10)
+
+    def test_unified_desktop_hero(self):
+        for prefix in ("", "en/"):
+            for project, marker in (("lenslink", "s25-rear-silverblue.svg"), ("metaclear", "tablet-frame.webp")):
+                s = (SITE / prefix / "projects" / project / "index.html").read_text(encoding="utf-8")
+                hero = re.search(r'<figure class="unified-stage">.*?</figure>', s, re.S)
+                self.assertIsNotNone(hero)
+                self.assertIn(marker, hero[0])
+                self.assertNotIn("monitor-frame.webp", hero[0])
+                self.assertIn('data-desktop-open=', hero[0])
+                self.assertIn('id="desktop-showcase"', s)
+                if project == "metaclear":
+                    self.assertIn("metaclear-wordmark-white.svg", hero[0])
+
 
 if __name__ == "__main__":
     unittest.main()
