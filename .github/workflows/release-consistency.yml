@@ -1,0 +1,19 @@
+name: Public release consistency
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 7 * * *'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test release contract
+        run: python3 -m unittest discover -s tools -p test_release_audit.py -v
+      - name: Compare published versions and checksums
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/release_audit.py

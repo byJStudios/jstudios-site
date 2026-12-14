@@ -1,0 +1,19 @@
+# Public release integration — phase 1
+
+2026-12-14. Website baseline Update 09.4, commit `f5ed5746d57e85d315c7b48d9d10500dc07e3948`. Owner reported successful practical validation on S25 Ultra, Z Fold6 inner and outer displays, PC and Tab S10 Ultra. No additional device validation is outstanding for 09.4 within the reported scope. Exact individual gestures were not separately logged by the owner.
+
+## Read-only release contract
+
+`python tools/release_audit.py` compares the latest published stable releases from the public Skolary and LensLink GitHub repositories with actual website versions and download links. Skolary PWA is checked independently via its production version endpoint. LensLink's Android companion version is independent of its Windows version. The script checks required asset names, release state, tag/version consistency and the SHA-256 manifest against the GitHub asset digests. It does not re-download every binary or establish publisher signatures. MetaClear remains personal/private; no private repository or release feed is polled, and no new public download is inferred. Unknown metadata, missing checksums, ambiguity, network errors or drift fail closed. Output contains only public release metadata and issues. Exit 0 = match, 1 = drift, 2 = data/error gate.
+
+The scheduled Actions workflow is read-only, with a manual dispatch option. It never writes source, pushes releases or deploys content. No additional secrets or external infrastructure required. The actual Actions run must be verified before treating the schedule as operational. A future phase can render deterministic changes to version-specific fields using an explicit public release contract and isolated candidate branch. Do not blanket-replace version numbers in prose, changelogs, historical validation or legal text. Gate publication on the website regression and production readback, retaining platform-specific versions and license/distribution policies. Automated production mutations are not enabled in phase 1.
+
+## Evidence
+
+ShadeROG: 12 synthetic tests passed (independent platform versions, missing/duplicate assets, unsafe URL, invalid checksums/digests, draft/prerelease, malformed PWA version, drift). Live audit against 09.4: zero issues, Skolary native 1.0.3 b83, PWA 1.0.4 b84; LensLink Windows 0.1.1, Android companion 0.1.0. MetaClear public presentation remains v1.0.0 personal version; no public release. Public repository homepage URLs for Skolary, LensLink and website already correctly configured. No site/ files are changed by this phase.
+
+## Further work
+
+- English: parallel static /en/ URLs, self-canonical, reciprocal hreflang, language switch with direct links, original German routes retained. Translate actual content and interactive UI, including metadata and accessible labels; keep legal originals authoritative and explicitly label any translations. Check all locale routes and links, screenshot context and design before release.
+- LensLink/MetaClear: approved 09.4 interaction concept, but project-specific desktop-window presentation; original full images already available. Prepare isolated visual candidate, preserve all detailed text, links and licensing. Owner visual acceptance remains separate.
+- Search Console: live sitemap 200 application/xml, 16 entries, robots permits crawl. Google account access needed to confirm actual index/sitemap processing; do not treat HTTP success as indexing.
