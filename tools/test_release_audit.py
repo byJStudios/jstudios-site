@@ -3,21 +3,33 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from release_audit import audit, release, checksums, pwa, API, BASE, PWA
+from release_audit import audit, release, checksums, pwa, pwa_source, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE
 
 def fake_release(repo, tag, names):
     sums = "".join(hashlib.sha256(n.encode()).hexdigest()+"  "+n+"\n" for n in names).encode()
     assets = [{"name":n,"size":len(n),"state":"uploaded","digest":"sha256:"+hashlib.sha256(n.encode()).hexdigest(),"browser_download_url":BASE+repo+"/releases/download/"+tag+"/"+n} for n in names]
     assets.append({"name":"SHA256SUMS.txt","size":len(sums),"state":"uploaded","digest":"sha256:"+hashlib.sha256(sums).hexdigest(),"browser_download_url":BASE+repo+"/releases/download/"+tag+"/SHA256SUMS.txt"})
     return {"draft":False,"prerelease":False,"tag_name":tag,"assets":assets,"published_at":"2026-12-01T21:13:08Z"},sums
+def fake_pwa_metadata(web, commit="a"*40):
+    return {"version":web["version"],"build":int(web["build_number"]),
+            "source_status":"published","source_commit":commit,
+            "source_archive":PWA_ARCHIVE+commit+".zip"}
+
+
+def source_link(commit="a"*40, build="84", lang="de"):
+    label="PWA-Quellcode" if lang=="de" else "PWA source"
+    return f'<a class="text-link" href="{PWA_ARCHIVE}{commit}.zip">{label} (b{build}) · ZIP ↓</a>'
+
 
 class ReleaseAuditTest(unittest.TestCase):
     def setUp(self):
         self.native,self.nsum=fake_release("Skolary","pilot-b83",["Skolary-v1.0.3-b83-Android-arm64.apk","Skolary-v1.0.3-b83-Windows-x64-Setup.exe"])
         self.lens,self.lsum=fake_release("LensLink","v0.1.1",["LensLink-0.1.1-x64-setup.exe","LensLink-0.1.1-windows-x64-portable.zip","LensLink-0.1.1-source.zip","LensLink-0.1.0-android.apk"])
         self.web={"version":"1.0.4","build_number":"84"}
+        self.source=fake_pwa_metadata(self.web)
     def fetch(self,url,api=False):
         if url==PWA: return json.dumps(self.web).encode()
+        if url==PWA_METADATA: return json.dumps(self.source).encode()
         for repo,release_data,sums in [("Skolary",self.native,self.nsum),("LensLink",self.lens,self.lsum)]:
             if url==API+repo+"/releases/latest": return json.dumps(release_data).encode()
             if url==BASE+repo+"/releases/download/"+release_data["tag_name"]+"/SHA256SUMS.txt": return sums
@@ -63,15 +75,64 @@ class ReleaseAuditTest(unittest.TestCase):
                 return "".join('<a href="'+a["browser_download_url"]+'">download</a>' for a in r["assets"])
             versions="v1.0.3 b83 v1.0.4 b84 v0.1.1"
             write("index.html",versions)
-            write("skolary/index.html",versions+links(self.native)+'<a href="https://skolary-jstudios.pages.dev/private-preview/">PWA</a>')
+            write("skolary/index.html",versions+links(self.native)+'<a href="https://skolary-jstudios.pages.dev/private-preview/">PWA</a>'+source_link())
             write("projects/lenslink/index.html","v0.1.1 v0.1.0 "+links(self.lens))
             write("projects/metaclear/index.html","Personal project")
             self.assertEqual(audit(root,self.fetch)["issues"],[])
             self.web["build_number"]="85"
-            self.assertEqual(len(audit(root,self.fetch)["issues"]),2)
+            self.source=fake_pwa_metadata(self.web)
+            self.assertEqual(len(audit(root,self.fetch)["issues"]),3)
             self.web["build_number"]="84"
+            self.source=fake_pwa_metadata(self.web)
             write("projects/lenslink/index.html","v0.1.1 v0.1.0")
             self.assertIn("LensLink: release download links differ",audit(root,self.fetch)["issues"])
+    def test_pwa_metadata_validates_live_pair_and_archive(self):
+        web=pwa(self.fetch)
+        self.assertEqual(pwa_source(web,self.fetch),{
+            "source_commit":"a"*40,"source_archive":PWA_ARCHIVE+"a"*40+".zip"})
+        for key,bad in [("version","1.0.5"),("build",85),("source_status","draft"),
+                        ("source_commit","main"),("source_commit","a"*39),
+                        ("source_archive","https://example.com/archive.zip"),
+                        ("source_archive",PWA_ARCHIVE+"b"*40+".zip")]:
+            with self.subTest(key=key,bad=bad):
+                self.source=fake_pwa_metadata(self.web)
+                self.source[key]=bad
+                with self.assertRaises(ValueError):pwa_source(web,self.fetch)
+        self.source=fake_pwa_metadata(self.web)
+        del self.source["source_commit"]
+        with self.assertRaises(ValueError):pwa_source(web,self.fetch)
+
+    def test_pwa_source_drift_both_locales_and_ambiguity(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            def write(rel,text):
+                f=root/rel;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(text,encoding="utf-8")
+            def links(r):
+                return "".join('<a href="'+a["browser_download_url"]+'">download</a>' for a in r["assets"])
+            versions="v1.0.3 b83 v1.0.4 b84 v0.1.1"
+            fixed=versions+links(self.native)+'<a href="https://skolary-jstudios.pages.dev/private-preview/">PWA</a>'
+            write("index.html",versions)
+            write("en/index.html",versions)
+            write("projects/lenslink/index.html","v0.1.1 v0.1.0 "+links(self.lens))
+            write("projects/metaclear/index.html","Personal project")
+            de="skolary/index.html";en="en/skolary/index.html"
+            write(de,fixed+source_link())
+            write(en,fixed+source_link(lang="en"))
+            self.assertEqual(audit(root,self.fetch)["issues"],[])
+            # Same version and build, new corresponding source commit.
+            self.source=fake_pwa_metadata(self.web,"b"*40)
+            expected=lambda rel:rel+": PWA corresponding source link differs"
+            self.assertEqual(audit(root,self.fetch)["issues"],[expected(de),expected(en)])
+            write(de,fixed+source_link("b"*40))
+            self.assertEqual(audit(root,self.fetch)["issues"],[expected(en)])
+            write(en,fixed+source_link("b"*40,lang="en"))
+            self.assertEqual(audit(root,self.fetch)["issues"],[])
+            for bad in ["",source_link("b"*40,lang="en")*2,source_link("b"*40,"83","en"),
+                        source_link("b"*40,lang="en").replace(PWA_ARCHIVE,"https://example.com/")]:
+                with self.subTest(bad=bad):
+                    write(en,fixed+bad)
+                    self.assertEqual(audit(root,self.fetch)["issues"],[expected(en)])
+
 
 if __name__=="__main__":
     unittest.main()
