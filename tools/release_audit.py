@@ -17,6 +17,16 @@ BASE = "https://github.com/byJStudios/"
 API = "https://api.github.com/repos/byJStudios/"
 PWA = "https://skolary-jstudios.pages.dev/private-preview/version.json"
 SEMVER = r"\d+\.\d+\.\d+"
+PWA_METADATA = "https://raw.githubusercontent.com/byJStudios/Skolary/main/docs/pwa-release.json"
+PWA_ARCHIVE = BASE + "Skolary/archive/"
+# Exact managed anchor contract shared by the audit, renderer and offline tests.
+# Match the localized link label independently of the destination so stale/unsafe
+# URLs, missing links and duplicate managed anchors cannot pass the audit.
+PWA_SOURCE_LINK = re.compile(
+    r'<a class="text-link" href="(?P<url>[^"]*)">'
+    r'PWA(?:-Quellcode| source) \(b(?P<build>\d+)\) · ZIP ↓</a>'
+)
+
 
 
 def fetch(url, api=False):
@@ -110,11 +120,27 @@ def pwa(fetcher=fetch):
     require(re.fullmatch(SEMVER,v) and re.fullmatch(r"\d+",b),"Invalid PWA version/build")
     return dict(version=v,build=b)
 
+def pwa_source(web, fetcher=fetch):
+    """Read the authoritative public source record; never infer it from a tag."""
+    meta=json.loads(fetcher(PWA_METADATA))
+    require(isinstance(meta,dict), "Invalid PWA source metadata")
+    require(meta.get("version")==web["version"] and str(meta.get("build"))==web["build"],
+            "PWA source metadata does not match live version/build")
+    require(meta.get("source_status")=="published", "PWA corresponding source is not published")
+    commit=meta.get("source_commit")
+    require(isinstance(commit,str) and re.fullmatch(r"[0-9a-f]{40}",commit),
+            "Invalid PWA source commit")
+    archive=PWA_ARCHIVE+commit+".zip"
+    require(meta.get("source_archive")==archive, "PWA source archive does not match commit")
+    return dict(source_commit=commit, source_archive=archive)
+
+
 def audit(site, fetcher=fetch):
     native=release("Skolary",fetcher)
     web=pwa(fetcher)
+    source=pwa_source(web,fetcher)
     lens=release("LensLink",fetcher)
-    report=dict(skolary_native=native,skolary_pwa=web,lenslink=lens,metaclear={"policy":"manual/private; no release polling"})
+    report=dict(skolary_native=native,skolary_pwa=web,skolary_pwa_source=source,lenslink=lens,metaclear={"policy":"manual/private; no release polling"})
     errors=[]
     def expect(ok,msg):
         if not ok: errors.append(msg)
@@ -133,6 +159,11 @@ def audit(site, fetcher=fetch):
     expect("v"+lens["android_version"] in ll.text,"LensLink: stale Android companion version")
     expect("https://skolary-jstudios.pages.dev/private-preview/" in sk.links,"Skolary: missing PWA link")
     expect(not any("/MetaClear/releases/" in x or "/Skolary-Private" in x for p in (home,sk,ll,mc) for x in p.links),"Private release link in public pages")
+    for rel in ["skolary/index.html"]+(["en/skolary/index.html"] if (site/"en/index.html").is_file() else []):
+        matches=list(PWA_SOURCE_LINK.finditer((site/rel).read_text(encoding="utf-8")))
+        expect(len(matches)==1 and matches[0]["url"]==source["source_archive"]
+               and matches[0]["build"]==web["build"],
+               rel+": PWA corresponding source link differs")
     report["issues"]=errors
     return report
 

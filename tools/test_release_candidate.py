@@ -1,8 +1,8 @@
 from pathlib import Path
 import copy, json, shutil, tempfile, unittest, re
-from release_candidate import render_files, generate, load_state, unified, META_KEYS
-from release_audit import audit, API, BASE, PWA
-from test_release_audit import fake_release
+from release_candidate import render_files, generate, load_state, unified, META_KEYS, update_pwa_source
+from release_audit import audit, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE, PWA_SOURCE_LINK
+from test_release_audit import fake_release, fake_pwa_metadata
 
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'site'
@@ -96,6 +96,7 @@ class CandidateTest(unittest.TestCase):
         w=self.old['skolary_pwa'];web={'version':bump(w['version']),'build_number':str(int(w['build'])+1)}
         def fetch(url,api=False):
             if url==PWA:return json.dumps(web).encode()
+            if url==PWA_METADATA:return json.dumps(fake_pwa_metadata(web)).encode()
             for repo,r,s in [('Skolary',nr,ns),('LensLink',lr,ls)]:
                 if url==API+repo+'/releases/latest':return json.dumps(r).encode()
                 if url==BASE+repo+'/releases/download/'+r['tag_name']+'/SHA256SUMS.txt':return s
@@ -109,5 +110,61 @@ class CandidateTest(unittest.TestCase):
             self.assertIn('+++ b/tools/release-state.json',patch)
             self.assertNotIn('+++ b/site/projects/metaclear/index.html',patch)
             self.assertEqual(load_state(STATE),self.old)
+
+    def test_generate_source_only_patch_no_new_state(self):
+        old=self.old
+        n,w,l=(old[k] for k in META_KEYS)
+        # Reconstruct the public response with exact stored asset sizes/digests.
+        def public(meta,repo):
+            data={"draft":False,"prerelease":False,"tag_name":meta["tag"],
+                  "published_at":meta.get("published_at","2026-12-01T21:13:08Z")}
+            sums="".join(a["sha256"]+"  "+a["name"]+"\n" for a in meta["assets"]).encode()
+            import hashlib
+            data["assets"]=[dict(name=a["name"],size=a["size"],digest=a["digest"],
+                    state="uploaded",browser_download_url=a["url"]) for a in meta["assets"]]
+            data["assets"].append(dict(name="SHA256SUMS.txt",size=len(sums),
+                    digest="sha256:"+hashlib.sha256(sums).hexdigest(),state="uploaded",
+                    browser_download_url=meta["checksums"]))
+            return data,sums
+        nr,ns=public(n,"Skolary");lr,ls=public(l,"LensLink")
+        web={"version":w["version"],"build_number":w["build"]}
+        commit="f"*40
+        source=fake_pwa_metadata(web,commit)
+        def fetch(url,api=False):
+            if url==PWA:return json.dumps(web).encode()
+            if url==PWA_METADATA:return json.dumps(source).encode()
+            for repo,r,s in [("Skolary",nr,ns),("LensLink",lr,ls)]:
+                if url==API+repo+"/releases/latest":return json.dumps(r).encode()
+                if url==BASE+repo+"/releases/download/"+r["tag_name"]+"/SHA256SUMS.txt":return s
+            raise AssertionError("Unexpected URL "+url)
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/"candidate"
+            original={k:(SITE/k).read_bytes() for k in ("skolary/index.html","en/skolary/index.html")}
+            state=STATE.read_bytes()
+            result=generate(SITE,STATE,out,fetch)
+            self.assertEqual(result,{"changed":True,"files":["en/skolary/index.html","skolary/index.html"],"review_required":True})
+            patch=(out/"release-update.patch").read_text(encoding="utf8")
+            self.assertIn(PWA_ARCHIVE+commit+".zip",patch)
+            self.assertNotIn("+++ b/tools/release-state.json",patch)
+            self.assertEqual(STATE.read_bytes(),state)
+            self.assertTrue(all((SITE/k).read_bytes()==v for k,v in original.items()))
+            self.assertEqual(len(json.loads((out/"release-report.json").read_text(encoding="utf8"))["issues"]),2)
+            staging=Path(d)/"site";shutil.copytree(SITE,staging)
+            for k,v in render_files(SITE,old,old,pwa_source=source).items():
+                (staging/k).write_text(v,encoding="utf8")
+            result=generate(staging,STATE,Path(d)/"noop",fetch)
+            self.assertFalse(result["changed"])
+            self.assertFalse((Path(d)/"noop/release-update.patch").exists())
+
+    def test_source_renderer_rejects_missing_duplicate_or_unsafe_anchor(self):
+        s=(SITE/"skolary/index.html").read_text(encoding="utf8")
+        m=PWA_SOURCE_LINK.search(s)
+        self.assertIsNotNone(m)
+        w=self.old["skolary_pwa"]
+        source=fake_pwa_metadata({"version":w["version"],"build_number":w["build"]},"f"*40)
+        for replacement in ["",m[0]*2,m[0].replace(PWA_ARCHIVE,"https://example.com/")]:
+            with self.subTest(replacement=replacement[:60]):
+                with self.assertRaises(ValueError):
+                    update_pwa_source(s.replace(m[0],replacement),w,w,source)
 
 if __name__=='__main__':unittest.main()

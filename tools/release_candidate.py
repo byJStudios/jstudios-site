@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse, datetime, difflib, json, os, re, shutil, sys, tempfile
 from pathlib import Path
-from release_audit import audit, require, BASE, fetch
+from release_audit import audit, require, BASE, fetch, PWA_SOURCE_LINK, PWA_ARCHIVE
 
 ROOT=Path(__file__).resolve().parents[1]
 META_KEYS=('skolary_native','skolary_pwa','lenslink')
@@ -66,7 +66,20 @@ def update_schema(s,project,old,new):
     require(matches==1,f'Expected one {project} SoftwareApplication node')
     return result
 
-def render_files(site,old,new):
+def update_pwa_source(s, old, new, source):
+    """Update only the managed PWA anchor; the page itself stores its old URL."""
+    matches=list(PWA_SOURCE_LINK.finditer(s))
+    require(len(matches)==1, "Missing or ambiguous PWA source link")
+    m=matches[0]
+    require(re.fullmatch(re.escape(PWA_ARCHIVE)+r"[0-9a-f]{40}\.zip", m["url"])
+            and m["build"]==old["build"], "Unexpected existing PWA source link")
+    # Change only destination and build label, preserving localized text and markup.
+    replacement=m[0].replace(m["url"],source["source_archive"],1).replace(
+        "(b"+old["build"]+")","(b"+new["build"]+")",1)
+    return s[:m.start()]+replacement+s[m.end():]
+
+
+def render_files(site,old,new,pwa_source=None):
     n,w,l=(old[k] for k in META_KEYS)
     N,W,L=(new[k] for k in META_KEYS)
     # Immutable stable release tags must not silently acquire different binaries.
@@ -96,7 +109,10 @@ def render_files(site,old,new):
             s=exact(s,label+' · '+size(n['assets'][i],lang),label+' · '+size(N['assets'][i],lang))
         s=exact(s,f'Release Notes v{n["version"]} ↗',f'Release Notes v{N["version"]} ↗')
         s=update_schema(s,'Skolary',f'{n["version"]} (Android, Windows); {w["version"]} (Web)',f'{N["version"]} (Android, Windows); {W["version"]} (Web)')
-        files[rel]=update_urls(s,'Skolary',n,N)
+        s=update_urls(s,'Skolary',n,N)
+        if pwa_source is not None:
+            s=update_pwa_source(s,w,W,pwa_source)
+        files[rel]=s
         rel=prefix+'projects/lenslink/index.html';s=(site/rel).read_text(encoding='utf8')
         label='Veröffentlicht am' if lang=='de' else 'Released on'
         a=f'<p class="lenslink-release-note">v{l["version"]} · Stable · {label} {release_date(l,lang)}</p>'
@@ -136,7 +152,8 @@ def generate(site,state_path,output,fetcher=None):
     report=audit(site,cached)
     new=state_of(report)
     # The existing audit intentionally ignores release dates except validated LensLink timestamp.
-    files=render_files(site,old,new)
+    source=report["skolary_pwa_source"]
+    files=render_files(site,old,new,pwa_source=source)
     # Enforce metadata-field ownership. If current source doesn't match stored state, fail closed.
     changed={k:v for k,v in files.items() if v!=(site/k).read_text(encoding='utf8')}
     state_changed=old!=new
@@ -148,15 +165,16 @@ def generate(site,state_path,output,fetcher=None):
             staging=Path(d)/'site';shutil.copytree(site,staging)
             for rel,s in files.items():(staging/rel).write_text(s,encoding='utf8')
             # Idempotence is a strict managed-field validation; audit both locales using fresh public evidence.
-            require(render_files(staging,new,new)==files,'Candidate is not idempotent')
+            require(render_files(staging,new,new,pwa_source=source)==files,'Candidate is not idempotent')
             for langroot in [staging]+([staging/'en'] if (staging/'en/index.html').exists() else []):
                 r=audit(langroot,cached)
-                require(not r['issues'] and state_of(r)==new,'Candidate failed release audit or public release changed during generation')
+                require(not r['issues'] and state_of(r)==new and r['skolary_pwa_source']==source,'Candidate failed release audit or public release changed during generation')
         for rel,s in changed.items():
             path='site/'+rel
             patch.extend(unified((site/rel).read_text(encoding='utf8'),s,path))
-        new_json=json.dumps(new,indent=2,ensure_ascii=False)+'\n'
-        patch.extend(unified(state_path.read_text(encoding='utf-8-sig'),new_json,'tools/release-state.json'))
+        if state_changed:
+            new_json=json.dumps(new,indent=2,ensure_ascii=False)+'\n'
+            patch.extend(unified(state_path.read_text(encoding='utf-8-sig'),new_json,'tools/release-state.json'))
         (output/'release-update.patch').write_text(''.join(patch),encoding='utf8',newline='\n')
     else:
         require(not report['issues'],'Audit reports drift without renderable changes')

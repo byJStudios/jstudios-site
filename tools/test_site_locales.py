@@ -1,6 +1,8 @@
 """Offline contract checks for static bilingual pages and indexing."""
 import unittest
 import re
+import json
+from release_audit import PWA_SOURCE_LINK, PWA_ARCHIVE
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -123,12 +125,21 @@ class Locales(unittest.TestCase):
                 self.assertNotIn("monitor-frame.webp", showcase)
 
     def test_skolary_corresponding_sources(self):
+        # Offline structure/parity only. The live audit owns the current source
+        # commit; do not hardcode a second copy in this test.
+        build=json.loads((SITE.parent/"tools/release-state.json").read_text(encoding="utf8"))["skolary_pwa"]["build"]
+        urls=[]
         for prefix in ("", "en/"):
             s = (SITE / prefix / "skolary/index.html").read_text(encoding="utf-8")
             self.assertIn("https://github.com/byJStudios/Skolary/archive/bede7be81ebd7002d9d8b830b3b4069cf7137d12.zip", s)
-            self.assertIn("https://github.com/byJStudios/Skolary/archive/76e580bc373d9378e743592e33f252ce24b9ab96.zip", s)
+            links=list(PWA_SOURCE_LINK.finditer(s))
+            self.assertEqual(len(links),1)
+            self.assertRegex(links[0]["url"],r"^"+re.escape(PWA_ARCHIVE)+r"[0-9a-f]{40}\.zip$")
+            self.assertEqual(links[0]["build"],build)
+            urls.append(links[0]["url"])
             self.assertIn("v1.0.3 Stable · b83", s)
-            self.assertIn("v1.0.4 Stable · b84", s)
+            self.assertIn("Stable · b"+build, s)
+        self.assertEqual(len(set(urls)),1)
 
 
 if __name__ == "__main__":
