@@ -108,16 +108,27 @@ class Locales(unittest.TestCase):
 
     def test_unified_desktop_hero(self):
         for prefix in ("", "en/"):
-            for project, marker in (("lenslink", "s25-rear-silverblue.svg"), ("metaclear", "tablet-frame.webp")):
+            for project, marker in (("lenslink", "ll011-home-full.jpg"), ("metaclear", "mc100-selected.png")):
                 s = (SITE / prefix / "projects" / project / "index.html").read_text(encoding="utf-8")
-                hero = re.search(r'<figure class="unified-stage">.*?</figure>', s, re.S)
+                hero = re.search(r'<figure class="unified-stage product-stage">.*?</figure>', s, re.S)
                 self.assertIsNotNone(hero)
                 self.assertIn(marker, hero[0])
                 self.assertNotIn("monitor-frame.webp", hero[0])
+                self.assertNotIn("tablet-frame.webp", hero[0])
+                self.assertNotIn("s25-rear-silverblue.svg", hero[0])
                 self.assertIn('data-desktop-open=', hero[0])
                 self.assertIn('id="desktop-showcase"', s)
-                if project == "metaclear":
-                    self.assertIn("metaclear-wordmark-white.svg", hero[0])
+                showcase = s.split('id="desktop-showcase"',1)[1].split('</article>',3)[0]
+                self.assertIn('data-device="app"', showcase)
+                self.assertNotIn("monitor-frame.webp", showcase)
+
+    def test_skolary_corresponding_sources(self):
+        for prefix in ("", "en/"):
+            s = (SITE / prefix / "skolary/index.html").read_text(encoding="utf-8")
+            self.assertIn("https://github.com/byJStudios/Skolary/archive/bede7be81ebd7002d9d8b830b3b4069cf7137d12.zip", s)
+            self.assertIn("https://github.com/byJStudios/Skolary/archive/76e580bc373d9378e743592e33f252ce24b9ab96.zip", s)
+            self.assertIn("v1.0.3 Stable · b83", s)
+            self.assertIn("v1.0.4 Stable · b84", s)
 
 
 if __name__ == "__main__":

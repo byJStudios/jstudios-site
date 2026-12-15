@@ -7,7 +7,7 @@
   const stage=root.querySelector('.sk-showcase-stage');
   const tabs=root.querySelector('.sk-showcase-tabs');
   const panels=[...root.querySelectorAll('.sk-showcase-panel')];
-  const initial={"ll-live": [1, 50, 50], "ll-lenses": [2.4, 100, 16], "ll-controls": [2.4, 100, 55], "mc-overview": [1, 50, 50], "mc-analysis": [1.45, 17, 60], "mc-profiles": [2.1, 94, 58]};
+  const initial=Object.fromEntries(panels.map(p=>[p.dataset.feature,[1,50,50]]));
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const setView=(view,zoom,x,y)=>{
     view.style.setProperty('--screen-zoom',String(zoom));
@@ -42,7 +42,7 @@
       // Map the pointer to the actual visible source pixel at the initial zoom.
       // Keep that pixel under the pointer while magnifying, even on pre-zoomed views.
       const [base,ox,oy]=initial[key];
-      const z=key==='attendance'?4.2:Math.max(2.6,base*1.85);
+      const z=key==='attendance'?4.2:Math.max(1.7,base*1.7);
       const origin=(f,o)=>(z*(f+(base-1)*o)/base-f)/(z-1);
       setView(view,z,origin(x,ox),origin(y,oy));
     };
@@ -64,7 +64,7 @@
     });
     if(focus)items[active].btn.focus({preventScroll:true});
   }
-  tabs.setAttribute('role','tablist');const narrow=matchMedia('(max-width:900px)');const orient=()=>tabs.setAttribute('aria-orientation',narrow.matches?'horizontal':'vertical');orient();narrow.addEventListener('change',orient);
+  tabs.setAttribute('role','tablist');const narrow=matchMedia('(min-width:481px)');const orient=()=>tabs.setAttribute('aria-orientation',narrow.matches?'horizontal':'vertical');orient();narrow.addEventListener('change',orient);
   items.forEach((item,i)=>{
     item.btn.addEventListener('click',()=>select(i));
     item.btn.addEventListener('keydown',e=>{
@@ -90,6 +90,11 @@
     view.removeAttribute('href');view.removeAttribute('data-feature');view.removeAttribute('aria-label');
     view.setAttribute('role','img');view.setAttribute('aria-label',item.view.querySelector('.sk-screen-image').alt);view.tabIndex=0;
     view.querySelectorAll('img').forEach(img=>img.loading='eager');
+    const original=view.querySelector('.sk-screen-image');
+    original.src=item.view.href;
+    original.removeAttribute('width');original.removeAttribute('height');
+    view.style.setProperty('--app-ratio',item.view.dataset.originalRatio);
+    
     reset(view);d.querySelector('.sk-showcase-dialog-body').append(view);
     const screen=view.querySelector('.sk-device-screen'),pointers=new Map();
     const out=d.querySelector('[data-action=out]'),plus=d.querySelector('[data-action=in]'),readout=d.querySelector('[data-action=reset]');

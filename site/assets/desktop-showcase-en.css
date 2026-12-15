@@ -117,12 +117,12 @@ html:has(.sk-showcase-dialog[open]){overflow:hidden}
 .desktop-detail .lenslink-copy{min-width:0}
 @media(max-width:850px){.desktop-detail{grid-template-columns:minmax(0,1fr)}.desktop-device-preview .sk-device-view{--device-height:clamp(190px,65vw,400px)}}
 
-.sk-device-view[data-feature="ll-live"]{--screen-zoom:1;--screen-origin-x:50%;--screen-origin-y:50%}
-.sk-device-view[data-feature="ll-lenses"]{--screen-zoom:2.4;--screen-origin-x:100%;--screen-origin-y:16%}
-.sk-device-view[data-feature="ll-controls"]{--screen-zoom:2.4;--screen-origin-x:100%;--screen-origin-y:55%}
-.sk-device-view[data-feature="mc-overview"]{--screen-zoom:1;--screen-origin-x:50%;--screen-origin-y:50%}
-.sk-device-view[data-feature="mc-analysis"]{--screen-zoom:1.45;--screen-origin-x:17%;--screen-origin-y:60%}
-.sk-device-view[data-feature="mc-profiles"]{--screen-zoom:2.1;--screen-origin-x:94%;--screen-origin-y:58%}
+
+
+
+
+
+
 /* Retain original device stage and compact feature details; do not duplicate monitors. */
 .desktop-device-preview figcaption{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px}
 .desktop-device-preview figcaption a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
@@ -133,3 +133,40 @@ html:has(.sk-showcase-dialog[open]){overflow:hidden}
 @media(max-width:900px){.desktop-showcase .sk-showcase-stage{grid-row:auto}}
 /* Keep touch gestures inside the dialog even when the frame is very wide. */
 .sk-showcase-dialog .sk-device-screen{touch-action:none}
+
+/* Product-first desktop showcases: native application screenshots, no hardware stand or letterboxing. */
+.desktop-showcase .sk-showcase-header{margin-bottom:16px;padding-bottom:12px}
+.desktop-showcase .sk-showcase-header h3{margin:0}
+.desktop-showcase.sk-showcase-ready .sk-showcase-layout{grid-template-columns:minmax(0, .7fr) minmax(0,1.3fr);grid-template-areas:"tabs tabs" "copy stage";grid-template-rows:auto auto;gap:24px;align-items:center}
+.desktop-showcase.sk-showcase-ready .sk-showcase-tabs{grid-template-columns:repeat(3,minmax(0,1fr));align-self:start}
+.desktop-showcase.sk-showcase-ready .sk-showcase-tabs button{text-align:center}
+.desktop-showcase.sk-showcase-ready .sk-showcase-stage{grid-row:auto;min-height:0;height:auto;padding:0;background:none}
+.desktop-showcase.sk-showcase-ready .sk-showcase-panels{align-self:center}
+.desktop-showcase.sk-showcase-ready .sk-showcase-panel[hidden]{display:none!important}
+.desktop-showcase.sk-showcase-ready .sk-feature-copy h3{display:none}
+.desktop-showcase .sk-feature-copy p{font-size:clamp(.95rem,1.4vw,1.1rem);line-height:1.6;max-width:34ch}
+.desktop-showcase .sk-feature-media{gap:8px;--device-height:420px}
+.desktop-showcase.sk-showcase-ready .sk-feature-media{--device-height:clamp(280px,34vw,460px)}
+.sk-device-view[data-device=app]{--screen-x:0%;--screen-y:0%;--screen-w:100%;--screen-h:100%;--screen-zoom:1;--screen-origin-x:50%;--screen-origin-y:50%;width:min(100%,calc(var(--device-height,420px) * var(--app-ratio)));aspect-ratio:var(--app-ratio);border:1px solid #394251;overflow:hidden;background:#0b0c0e;filter:none;box-shadow:0 8px 26px #0005}
+.sk-device-view[data-device=app] .sk-device-screen{inset:0;width:100%;height:100%;border-radius:7px}
+.sk-device-view[data-device=app] .sk-screen-image{object-fit:contain}
+.desktop-showcase .sk-device-view[data-device=app]{--screen-zoom:1;--screen-origin-x:50%;--screen-origin-y:50%}
+.desktop-showcase .portrait-detail .sk-device-view{max-width:100%}
+.desktop-showcase .sk-showcase-tabs button:focus:not(:focus-visible){outline:none}
+@media(min-width:901px){.desktop-showcase .sk-showcase-stage:has(.portrait-detail:not([hidden])){justify-items:center}}
+@media(max-width:900px){.desktop-showcase.sk-showcase-ready .sk-showcase-layout{grid-template-columns:1fr;grid-template-areas:"tabs" "stage" "copy";gap:16px}.desktop-showcase.sk-showcase-ready .sk-feature-media{--device-height:clamp(240px,65vw,420px)}.desktop-showcase .sk-feature-copy p{max-width:60ch}}
+@media(max-width:480px){.desktop-showcase.sk-showcase-ready .sk-showcase-tabs{grid-template-columns:1fr}.desktop-showcase.sk-showcase-ready .sk-feature-media{--device-height:390px}.desktop-showcase .sk-showcase-tabs button{text-align:left}}
+
+.sk-device-view[data-device=app][data-feature="ll-live"]{--app-ratio:1.77777778}
+.sk-device-view[data-device=app][data-feature="ll-lenses"]{--app-ratio:1.46129032}
+.sk-device-view[data-device=app][data-feature="ll-controls"]{--app-ratio:0.993103448275862}
+.sk-device-view[data-device=app][data-feature="mc-overview"]{--app-ratio:1.45454545}
+.sk-device-view[data-device=app][data-feature="mc-analysis"]{--app-ratio:1.58958333}
+.sk-device-view[data-device=app][data-feature="mc-profiles"]{--app-ratio:0.51663748}
+
+@media(min-width:901px){
+.desktop-showcase.sk-showcase-ready .sk-showcase-layout:has(.portrait-detail:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.desktop-showcase.sk-showcase-ready .sk-showcase-layout:has(.portrait-detail:not([hidden])) .sk-showcase-panels{justify-items:end;padding-right:24px}
+.desktop-showcase.sk-showcase-ready .sk-showcase-layout:has(.portrait-detail:not([hidden])) .sk-showcase-stage{justify-items:start;padding-left:24px}
+.desktop-showcase.sk-showcase-ready .sk-showcase-layout:has(.portrait-detail:not([hidden])) .sk-feature-media{justify-items:start;width:100%}
+}
