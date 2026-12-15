@@ -1,0 +1,65 @@
+{
+  "skolary_native": {
+    "tag": "pilot-b83",
+    "version": "1.0.3",
+    "build": "83",
+    "assets": [
+      {
+        "name": "Skolary-v1.0.3-b83-Android-arm64.apk",
+        "sha256": "57af908dc235975516fd39536766f5d4d225a7e54f204df868cbccb842298794",
+        "url": "https://github.com/byJStudios/Skolary/releases/download/pilot-b83/Skolary-v1.0.3-b83-Android-arm64.apk",
+        "size": 29974675,
+        "digest": "sha256:57af908dc235975516fd39536766f5d4d225a7e54f204df868cbccb842298794"
+      },
+      {
+        "name": "Skolary-v1.0.3-b83-Windows-x64-Setup.exe",
+        "sha256": "e918232183bf3f21fc4d661e6825a036cf9969105f4adb08083b44a8d0eba65c",
+        "url": "https://github.com/byJStudios/Skolary/releases/download/pilot-b83/Skolary-v1.0.3-b83-Windows-x64-Setup.exe",
+        "size": 21329920,
+        "digest": "sha256:e918232183bf3f21fc4d661e6825a036cf9969105f4adb08083b44a8d0eba65c"
+      }
+    ],
+    "checksums": "https://github.com/byJStudios/Skolary/releases/download/pilot-b83/SHA256SUMS.txt"
+  },
+  "skolary_pwa": {
+    "version": "1.0.4",
+    "build": "84"
+  },
+  "lenslink": {
+    "tag": "v0.1.1",
+    "version": "0.1.1",
+    "android_version": "0.1.0",
+    "assets": [
+      {
+        "name": "LensLink-0.1.1-x64-setup.exe",
+        "sha256": "9ddd020ac689219594e959787a0c97dc2aad50e8084bbae000dcfa480145861d",
+        "url": "https://github.com/byJStudios/LensLink/releases/download/v0.1.1/LensLink-0.1.1-x64-setup.exe",
+        "size": 6517423,
+        "digest": "sha256:9ddd020ac689219594e959787a0c97dc2aad50e8084bbae000dcfa480145861d"
+      },
+      {
+        "name": "LensLink-0.1.1-windows-x64-portable.zip",
+        "sha256": "e512cff067dc04d7468469c64576299d0cbec83bfa0148cea1d38b413486ef5e",
+        "url": "https://github.com/byJStudios/LensLink/releases/download/v0.1.1/LensLink-0.1.1-windows-x64-portable.zip",
+        "size": 9225049,
+        "digest": "sha256:e512cff067dc04d7468469c64576299d0cbec83bfa0148cea1d38b413486ef5e"
+      },
+      {
+        "name": "LensLink-0.1.1-source.zip",
+        "sha256": "b40c1476e96f7a7b4554202cc7a600727c54bec6ce2c55b1a1f24123085412ef",
+        "url": "https://github.com/byJStudios/LensLink/releases/download/v0.1.1/LensLink-0.1.1-source.zip",
+        "size": 1228664,
+        "digest": "sha256:b40c1476e96f7a7b4554202cc7a600727c54bec6ce2c55b1a1f24123085412ef"
+      },
+      {
+        "name": "LensLink-0.1.0-android.apk",
+        "sha256": "c71a78dcaa20dadb6c9c6e65450dbf0e713bcc7f32acfcb4b007832afa563328",
+        "url": "https://github.com/byJStudios/LensLink/releases/download/v0.1.1/LensLink-0.1.0-android.apk",
+        "size": 20883,
+        "digest": "sha256:c71a78dcaa20dadb6c9c6e65450dbf0e713bcc7f32acfcb4b007832afa563328"
+      }
+    ],
+    "checksums": "https://github.com/byJStudios/LensLink/releases/download/v0.1.1/SHA256SUMS.txt",
+    "published_at": "2026-12-01T21:13:08Z"
+  }
+}

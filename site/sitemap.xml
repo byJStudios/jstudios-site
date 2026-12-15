@@ -1,19 +1,195 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://jstudios.pages.dev/datenschutz/</loc></url>
-  <url><loc>https://jstudios.pages.dev/impressum/</loc></url>
-  <url><loc>https://jstudios.pages.dev/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/audio-analyzer/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/cashtracker/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/kalkulation-webbased/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/lenslink/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/lyrics-merge/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/skolary-classic/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/tarifvergleich-physik/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/vidmatch-history-importer/</loc></url>
-  <url><loc>https://jstudios.pages.dev/skolary/</loc></url>
-  <url><loc>https://jstudios.pages.dev/skolary/datenschutz/</loc></url>
-  <url><loc>https://jstudios.pages.dev/skolary/nutzungsbedingungen/</loc></url>
-  <url><loc>https://jstudios.pages.dev/lizenzen/</loc></url>
-  <url><loc>https://jstudios.pages.dev/projects/metaclear/</loc></url>
+<?xml version='1.0' encoding='utf-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://jstudios.pages.dev/datenschutz/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/datenschutz/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/datenschutz/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/datenschutz/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/impressum/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/impressum/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/impressum/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/impressum/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/impressum/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/impressum/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/impressum/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/impressum/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/audio-analyzer/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/audio-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/audio-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/audio-analyzer/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/audio-analyzer/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/audio-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/audio-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/audio-analyzer/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/cashtracker/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/cashtracker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/cashtracker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/cashtracker/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/cashtracker/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/cashtracker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/cashtracker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/cashtracker/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/kalkulation-webbased/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/kalkulation-webbased/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/kalkulation-webbased/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/kalkulation-webbased/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/kalkulation-webbased/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/kalkulation-webbased/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/kalkulation-webbased/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/kalkulation-webbased/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/lenslink/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/lenslink/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/lenslink/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/lenslink/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/lenslink/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/lenslink/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/lenslink/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/lenslink/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/lyrics-merge/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/lyrics-merge/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/lyrics-merge/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/lyrics-merge/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/lyrics-merge/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/lyrics-merge/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/lyrics-merge/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/lyrics-merge/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/skolary-classic/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/skolary-classic/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/skolary-classic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/skolary-classic/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/skolary-classic/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/skolary-classic/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/skolary-classic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/skolary-classic/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/tarifvergleich-physik/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/tarifvergleich-physik/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/tarifvergleich-physik/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/tarifvergleich-physik/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/tarifvergleich-physik/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/tarifvergleich-physik/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/tarifvergleich-physik/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/tarifvergleich-physik/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/vidmatch-history-importer/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/vidmatch-history-importer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/vidmatch-history-importer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/vidmatch-history-importer/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/vidmatch-history-importer/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/vidmatch-history-importer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/vidmatch-history-importer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/vidmatch-history-importer/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/skolary/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/skolary/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/skolary/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/skolary/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/skolary/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/skolary/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/skolary/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/skolary/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/skolary/datenschutz/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/skolary/datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/skolary/datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/skolary/datenschutz/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/skolary/datenschutz/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/skolary/datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/skolary/datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/skolary/datenschutz/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/skolary/nutzungsbedingungen/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/skolary/nutzungsbedingungen/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/skolary/nutzungsbedingungen/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/skolary/nutzungsbedingungen/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/skolary/nutzungsbedingungen/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/skolary/nutzungsbedingungen/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/skolary/nutzungsbedingungen/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/skolary/nutzungsbedingungen/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/lizenzen/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/lizenzen/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/lizenzen/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/lizenzen/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/lizenzen/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/lizenzen/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/lizenzen/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/lizenzen/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/projects/metaclear/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/metaclear/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/metaclear/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/metaclear/" />
+  </url>
+  <url>
+    <loc>https://jstudios.pages.dev/en/projects/metaclear/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://jstudios.pages.dev/projects/metaclear/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jstudios.pages.dev/en/projects/metaclear/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jstudios.pages.dev/projects/metaclear/" />
+  </url>
 </urlset>

@@ -1,6 +1,11 @@
 name: Public release consistency
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'tools/**'
+      - '.github/workflows/release-consistency.yml'
   schedule:
     - cron: '23 7 * * *'
 permissions:
@@ -11,9 +16,18 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Test release contract
-        run: python3 -m unittest discover -s tools -p test_release_audit.py -v
-      - name: Compare published versions and checksums
+      - name: Test release and locale contracts
+        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
+      - name: Generate validated release candidate
+        id: candidate
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 tools/release_audit.py
+        run: python3 tools/release_candidate.py --output release-candidate
+      - name: Upload reviewable release patch
+        if: steps.candidate.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-release-candidate
+          path: release-candidate/
+          retention-days: 7
+          if-no-files-found: error
