@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from release_audit import audit, release, checksums, pwa, pwa_source, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE
+from release_audit import audit, release, checksums, pwa, pwa_source, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE, PWA_COMMIT_API, managed_pwa_source
 
 def fake_release(repo, tag, names):
     sums = "".join(hashlib.sha256(n.encode()).hexdigest()+"  "+n+"\n" for n in names).encode()
@@ -30,6 +30,9 @@ class ReleaseAuditTest(unittest.TestCase):
     def fetch(self,url,api=False):
         if url==PWA: return json.dumps(self.web).encode()
         if url==PWA_METADATA: return json.dumps(self.source).encode()
+        if url==PWA_COMMIT_API+self.source.get("source_commit",""):
+            self.assertFalse(api)
+            return json.dumps({"sha":self.source["source_commit"]}).encode()
         for repo,release_data,sums in [("Skolary",self.native,self.nsum),("LensLink",self.lens,self.lsum)]:
             if url==API+repo+"/releases/latest": return json.dumps(release_data).encode()
             if url==BASE+repo+"/releases/download/"+release_data["tag_name"]+"/SHA256SUMS.txt": return sums
@@ -102,6 +105,25 @@ class ReleaseAuditTest(unittest.TestCase):
         del self.source["source_commit"]
         with self.assertRaises(ValueError):pwa_source(web,self.fetch)
 
+    def test_public_commit_resolution_required(self):
+        import urllib.error
+        web=pwa(self.fetch)
+        commit=self.source["source_commit"]
+        for code in (404,403,429,503):
+            def unavailable(url,api=False):
+                if url==PWA_COMMIT_API+commit:
+                    self.assertFalse(api)
+                    raise urllib.error.HTTPError(url,code,"unavailable",{},None)
+                return self.fetch(url,api)
+            with self.subTest(code=code):
+                with self.assertRaises(urllib.error.HTTPError):pwa_source(web,unavailable)
+        for response in ({"sha":"b"*40},{"message":"Not Found"},[]):
+            def wrong(url,api=False):
+                if url==PWA_COMMIT_API+commit:return json.dumps(response).encode()
+                return self.fetch(url,api)
+            with self.subTest(response=response):
+                with self.assertRaises(ValueError):pwa_source(web,wrong)
+
     def test_pwa_source_drift_both_locales_and_ambiguity(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
@@ -128,7 +150,12 @@ class ReleaseAuditTest(unittest.TestCase):
             write(en,fixed+source_link("b"*40,lang="en"))
             self.assertEqual(audit(root,self.fetch)["issues"],[])
             for bad in ["",source_link("b"*40,lang="en")*2,source_link("b"*40,"83","en"),
-                        source_link("b"*40,lang="en").replace(PWA_ARCHIVE,"https://example.com/")]:
+                        source_link("b"*40,lang="en").replace(PWA_ARCHIVE,"https://example.com/"),
+                        source_link("b"*40,lang="en")+source_link("a"*40,lang="en").replace('class="text-link"','title="Other"'),
+                        source_link("b"*40,lang="en")+'<A HREF="'+PWA_ARCHIVE+'a'*40+'.zip"><span>Download</span></A>',
+                        source_link("b"*40,lang="en")+'<a href="https://github.com/byJStudios/Skolary/tree/release/b84-source">Old source</a>',
+                        source_link("b"*40,lang="en")+'<a href="https://example.com/old"><span>Web</span> source code</a>',
+                        '<!--'+source_link("b"*40,lang="en")+'-->']:
                 with self.subTest(bad=bad):
                     write(en,fixed+bad)
                     self.assertEqual(audit(root,self.fetch)["issues"],[expected(en)])

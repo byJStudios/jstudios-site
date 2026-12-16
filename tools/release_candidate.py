@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse, datetime, difflib, json, os, re, shutil, sys, tempfile
 from pathlib import Path
-from release_audit import audit, require, BASE, fetch, PWA_SOURCE_LINK, PWA_ARCHIVE
+from release_audit import audit, require, BASE, fetch, managed_pwa_source, PWA_ARCHIVE
 
 ROOT=Path(__file__).resolve().parents[1]
 META_KEYS=('skolary_native','skolary_pwa','lenslink')
@@ -68,9 +68,7 @@ def update_schema(s,project,old,new):
 
 def update_pwa_source(s, old, new, source):
     """Update only the managed PWA anchor; the page itself stores its old URL."""
-    matches=list(PWA_SOURCE_LINK.finditer(s))
-    require(len(matches)==1, "Missing or ambiguous PWA source link")
-    m=matches[0]
+    m=managed_pwa_source(s)
     require(re.fullmatch(re.escape(PWA_ARCHIVE)+r"[0-9a-f]{40}\.zip", m["url"])
             and m["build"]==old["build"], "Unexpected existing PWA source link")
     # Change only destination and build label, preserving localized text and markup.

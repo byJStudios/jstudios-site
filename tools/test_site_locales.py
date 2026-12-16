@@ -2,7 +2,7 @@
 import unittest
 import re
 import json
-from release_audit import PWA_SOURCE_LINK, PWA_ARCHIVE
+from release_audit import managed_pwa_source, PWA_ARCHIVE
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -132,11 +132,10 @@ class Locales(unittest.TestCase):
         for prefix in ("", "en/"):
             s = (SITE / prefix / "skolary/index.html").read_text(encoding="utf-8")
             self.assertIn("https://github.com/byJStudios/Skolary/archive/bede7be81ebd7002d9d8b830b3b4069cf7137d12.zip", s)
-            links=list(PWA_SOURCE_LINK.finditer(s))
-            self.assertEqual(len(links),1)
-            self.assertRegex(links[0]["url"],r"^"+re.escape(PWA_ARCHIVE)+r"[0-9a-f]{40}\.zip$")
-            self.assertEqual(links[0]["build"],build)
-            urls.append(links[0]["url"])
+            link=managed_pwa_source(s)
+            self.assertRegex(link["url"],r"^"+re.escape(PWA_ARCHIVE)+r"[0-9a-f]{40}\.zip$")
+            self.assertEqual(link["build"],build)
+            urls.append(link["url"])
             self.assertIn("v1.0.3 Stable · b83", s)
             self.assertIn("Stable · b"+build, s)
         self.assertEqual(len(set(urls)),1)
