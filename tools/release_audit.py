@@ -12,6 +12,8 @@ import re
 import sys
 import urllib.request
 from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+import unicodedata
 
 BASE = "https://github.com/byJStudios/"
 API = "https://api.github.com/repos/byJStudios/"
@@ -19,9 +21,9 @@ PWA = "https://skolary-jstudios.pages.dev/private-preview/version.json"
 SEMVER = r"\d+\.\d+\.\d+"
 PWA_METADATA = "https://raw.githubusercontent.com/byJStudios/Skolary/main/docs/pwa-release.json"
 PWA_ARCHIVE = BASE + "Skolary/archive/"
-# Exact managed anchor contract shared by the audit, renderer and offline tests.
-# Match the localized link label independently of the destination so stale/unsafe
-# URLs, missing links and duplicate managed anchors cannot pass the audit.
+PWA_COMMIT_API = API + "Skolary/git/commits/"
+# Exact edit contract: never rewrite unfamiliar markup. Semantic anchor discovery
+# below is independent of formatting and must succeed before using this regex.
 PWA_SOURCE_LINK = re.compile(
     r'<a class="text-link" href="(?P<url>[^"]*)">'
     r'PWA(?:-Quellcode| source) \(b(?P<build>\d+)\) · ZIP ↓</a>'
@@ -114,6 +116,66 @@ class Page(HTMLParser):
     def text(self):
         return " ".join(" ".join(self.parts).split())
 
+
+class SourceAnchors(HTMLParser):
+    """Discover actual anchors, including nested text, alternate labels and URLs."""
+    def __init__(self, html):
+        super().__init__(convert_charrefs=True)
+        self.offsets=[0]+[m.end() for m in re.finditer("\n",html)]
+        self.current=None
+        self.found=[]
+        self.feed(html)
+        self.close()
+        self.finish()
+
+    def handle_starttag(self, tag, attrs):
+        if tag=="a":
+            self.finish()
+            line,col=self.getpos()
+            self.current=(self.offsets[line-1]+col,attrs,[])
+        if self.current is not None:
+            self.current[2].extend(v for k,v in attrs if k in ("aria-label","title","alt") and v)
+
+    def handle_data(self,data):
+        if self.current is not None:self.current[2].append(data)
+
+    def handle_endtag(self,tag):
+        if tag=="a":self.finish()
+
+    def finish(self):
+        if self.current is None:return
+        offset,attrs,parts=self.current
+        self.current=None
+        label=unicodedata.normalize("NFKC"," ".join(parts)).casefold()
+        hrefs=[v or "" for k,v in attrs if k=="href"]
+        platform=bool(re.search(r"\b(?:pwa|web(?:app|[- ]app)?|browser)\b",label))
+        source=bool(re.search(r"quell\s*code|source|quelltext|zip|archive",label))
+        native=bool(re.fullmatch(
+            r"\s*(?:android\s*[-/]?\s*/?\s*windows[- ]quellcode|android\s*/\s*windows source)\s*\(b\d+\)\s*·\s*zip\s*↓\s*",label))
+        candidate=platform and source
+        for href in hrefs:
+            try:u=urlsplit(unquote(href.strip()))
+            except ValueError:continue
+            path=u.path.casefold()
+            repo=path.startswith("/byjstudios/skolary/")
+            github=(u.hostname or "").casefold() in ("github.com","www.github.com","codeload.github.com","api.github.com")
+            archive=github and (repo and re.search(r"/(?:archive|zip|zipball|tarball|legacy\.zip|tree|commit|commits)/",path)
+                or path.startswith("/repos/byjstudios/skolary/") and re.search(r"/(?:zipball|tarball|commits|git/commits)/",path))
+            pwa_ref=github and repo and bool(re.search(r"(?:pwa|web|browser|release/b\d+-source)",path))
+            if pwa_ref or (archive and not native):candidate=True
+        if candidate:self.found.append((offset,hrefs))
+
+
+def managed_pwa_source(html):
+    """Fail closed for missing, ambiguous or noncanonical actual source anchors."""
+    candidates=SourceAnchors(html).found
+    require(len(candidates)==1,"Missing or ambiguous PWA source link")
+    offset,hrefs=candidates[0]
+    m=PWA_SOURCE_LINK.match(html,offset)
+    require(m is not None and hrefs==[m["url"]],"Unexpected PWA source link markup")
+    return m
+
+
 def pwa(fetcher=fetch):
     r=json.loads(fetcher(PWA))
     v,b=r["version"],str(r["build_number"])
@@ -132,6 +194,11 @@ def pwa_source(web, fetcher=fetch):
             "Invalid PWA source commit")
     archive=PWA_ARCHIVE+commit+".zip"
     require(meta.get("source_archive")==archive, "PWA source archive does not match commit")
+    # Deliberately anonymous: a token with private access must not make a
+    # non-public commit appear downloadable. GitHub must resolve the exact SHA.
+    resolved=json.loads(fetcher(PWA_COMMIT_API+commit,False))
+    require(isinstance(resolved,dict) and resolved.get("sha")==commit,
+            "Public PWA source commit did not resolve exactly")
     return dict(source_commit=commit, source_archive=archive)
 
 
@@ -160,10 +227,12 @@ def audit(site, fetcher=fetch):
     expect("https://skolary-jstudios.pages.dev/private-preview/" in sk.links,"Skolary: missing PWA link")
     expect(not any("/MetaClear/releases/" in x or "/Skolary-Private" in x for p in (home,sk,ll,mc) for x in p.links),"Private release link in public pages")
     for rel in ["skolary/index.html"]+(["en/skolary/index.html"] if (site/"en/index.html").is_file() else []):
-        matches=list(PWA_SOURCE_LINK.finditer((site/rel).read_text(encoding="utf-8")))
-        expect(len(matches)==1 and matches[0]["url"]==source["source_archive"]
-               and matches[0]["build"]==web["build"],
-               rel+": PWA corresponding source link differs")
+        try:
+            match=managed_pwa_source((site/rel).read_text(encoding="utf-8"))
+            ok=match["url"]==source["source_archive"] and match["build"]==web["build"]
+        except ValueError:
+            ok=False
+        expect(ok,rel+": PWA corresponding source link differs")
     report["issues"]=errors
     return report
 

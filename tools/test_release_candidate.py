@@ -1,7 +1,7 @@
 from pathlib import Path
 import copy, json, shutil, tempfile, unittest, re
 from release_candidate import render_files, generate, load_state, unified, META_KEYS, update_pwa_source
-from release_audit import audit, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE, PWA_SOURCE_LINK
+from release_audit import audit, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE, PWA_SOURCE_LINK, PWA_COMMIT_API
 from test_release_audit import fake_release, fake_pwa_metadata
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -97,6 +97,9 @@ class CandidateTest(unittest.TestCase):
         def fetch(url,api=False):
             if url==PWA:return json.dumps(web).encode()
             if url==PWA_METADATA:return json.dumps(fake_pwa_metadata(web)).encode()
+            if url==PWA_COMMIT_API+"a"*40:
+                self.assertFalse(api)
+                return json.dumps({"sha":"a"*40}).encode()
             for repo,r,s in [('Skolary',nr,ns),('LensLink',lr,ls)]:
                 if url==API+repo+'/releases/latest':return json.dumps(r).encode()
                 if url==BASE+repo+'/releases/download/'+r['tag_name']+'/SHA256SUMS.txt':return s
@@ -133,6 +136,9 @@ class CandidateTest(unittest.TestCase):
         def fetch(url,api=False):
             if url==PWA:return json.dumps(web).encode()
             if url==PWA_METADATA:return json.dumps(source).encode()
+            if url==PWA_COMMIT_API+commit:
+                self.assertFalse(api)
+                return json.dumps({"sha":commit}).encode()
             for repo,r,s in [("Skolary",nr,ns),("LensLink",lr,ls)]:
                 if url==API+repo+"/releases/latest":return json.dumps(r).encode()
                 if url==BASE+repo+"/releases/download/"+r["tag_name"]+"/SHA256SUMS.txt":return s
@@ -155,6 +161,22 @@ class CandidateTest(unittest.TestCase):
             result=generate(staging,STATE,Path(d)/"noop",fetch)
             self.assertFalse(result["changed"])
             self.assertFalse((Path(d)/"noop/release-update.patch").exists())
+            import urllib.error
+            def unavailable(url,api=False):
+                if url==PWA_COMMIT_API+commit:
+                    raise urllib.error.HTTPError(url,404,"Not Found",{},None)
+                return fetch(url,api)
+            invalid=Path(d)/"invalid"
+            with self.assertRaises(urllib.error.HTTPError):
+                generate(staging,STATE,invalid,unavailable)
+            self.assertFalse(invalid.exists())
+            p=staging/"en/skolary/index.html"
+            p.write_text(p.read_text(encoding="utf8")+
+                '<a href="'+PWA_ARCHIVE+'a'*40+'.zip"><span>Other source</span></a>',encoding="utf8")
+            ambiguous=Path(d)/"ambiguous"
+            with self.assertRaisesRegex(ValueError,"ambiguous"):
+                generate(staging,STATE,ambiguous,fetch)
+            self.assertFalse(ambiguous.exists())
 
     def test_source_renderer_rejects_missing_duplicate_or_unsafe_anchor(self):
         s=(SITE/"skolary/index.html").read_text(encoding="utf8")
@@ -162,7 +184,10 @@ class CandidateTest(unittest.TestCase):
         self.assertIsNotNone(m)
         w=self.old["skolary_pwa"]
         source=fake_pwa_metadata({"version":w["version"],"build_number":w["build"]},"f"*40)
-        for replacement in ["",m[0]*2,m[0].replace(PWA_ARCHIVE,"https://example.com/")]:
+        for replacement in ["",m[0]*2,m[0].replace(PWA_ARCHIVE,"https://example.com/"),
+                            m[0]+'<a href="'+PWA_ARCHIVE+'a'*40+'.zip">Download</a>',
+                            m[0]+'<a href="https://example.com/other"><b>PWA</b> source</a>',
+                            '<!--'+m[0]+'-->',m[0].replace('class="text-link"','class="other"')]:
             with self.subTest(replacement=replacement[:60]):
                 with self.assertRaises(ValueError):
                     update_pwa_source(s.replace(m[0],replacement),w,w,source)
