@@ -1,29 +1,30 @@
 {
   "skolary_native": {
-    "tag": "pilot-b83",
-    "version": "1.0.3",
-    "build": "83",
+    "tag": "stable-b96",
+    "version": "1.1.0",
+    "build": "96",
     "assets": [
       {
-        "name": "Skolary-v1.0.3-b83-Android-arm64.apk",
-        "sha256": "57af908dc235975516fd39536766f5d4d225a7e54f204df868cbccb842298794",
-        "url": "https://github.com/byJStudios/Skolary/releases/download/pilot-b83/Skolary-v1.0.3-b83-Android-arm64.apk",
-        "size": 29974675,
-        "digest": "sha256:57af908dc235975516fd39536766f5d4d225a7e54f204df868cbccb842298794"
+        "name": "Skolary-android-arm64-20c54600c5eca30120c17b62041c5f155047ef410b6d63968905e76faec203ae.apk",
+        "sha256": "20c54600c5eca30120c17b62041c5f155047ef410b6d63968905e76faec203ae",
+        "url": "https://github.com/byJStudios/Skolary/releases/download/stable-b96/Skolary-android-arm64-20c54600c5eca30120c17b62041c5f155047ef410b6d63968905e76faec203ae.apk",
+        "size": 30171283,
+        "digest": "sha256:20c54600c5eca30120c17b62041c5f155047ef410b6d63968905e76faec203ae"
       },
       {
-        "name": "Skolary-v1.0.3-b83-Windows-x64-Setup.exe",
-        "sha256": "e918232183bf3f21fc4d661e6825a036cf9969105f4adb08083b44a8d0eba65c",
-        "url": "https://github.com/byJStudios/Skolary/releases/download/pilot-b83/Skolary-v1.0.3-b83-Windows-x64-Setup.exe",
-        "size": 21329920,
-        "digest": "sha256:e918232183bf3f21fc4d661e6825a036cf9969105f4adb08083b44a8d0eba65c"
+        "name": "Skolary-windows-x64-b35a2cdff7775a13502d84e1b5640e1a14350890a57059f3317c1f5a13a2d13e.exe",
+        "sha256": "b35a2cdff7775a13502d84e1b5640e1a14350890a57059f3317c1f5a13a2d13e",
+        "url": "https://github.com/byJStudios/Skolary/releases/download/stable-b96/Skolary-windows-x64-b35a2cdff7775a13502d84e1b5640e1a14350890a57059f3317c1f5a13a2d13e.exe",
+        "size": 21428224,
+        "digest": "sha256:b35a2cdff7775a13502d84e1b5640e1a14350890a57059f3317c1f5a13a2d13e"
       }
     ],
-    "checksums": "https://github.com/byJStudios/Skolary/releases/download/pilot-b83/SHA256SUMS.txt"
+    "checksums": "https://github.com/byJStudios/Skolary/releases/download/stable-b96/SHA256SUMS.txt",
+    "source_archive": "https://github.com/byJStudios/Skolary/archive/bcaa19fdde9a0bccb9b971706d6439bb61d5db48.zip"
   },
   "skolary_pwa": {
-    "version": "1.0.4",
-    "build": "84"
+    "version": "1.1.0",
+    "build": "96"
   },
   "lenslink": {
     "tag": "v0.1.1",

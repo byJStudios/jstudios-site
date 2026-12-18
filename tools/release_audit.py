@@ -19,9 +19,14 @@ BASE = "https://github.com/byJStudios/"
 API = "https://api.github.com/repos/byJStudios/"
 PWA = "https://skolary-jstudios.pages.dev/private-preview/version.json"
 SEMVER = r"\d+\.\d+\.\d+"
-PWA_METADATA = "https://raw.githubusercontent.com/byJStudios/Skolary/main/docs/pwa-release.json"
+PWA_METADATA = API + "Skolary/contents/docs/pwa-release.json?ref=main"
 PWA_ARCHIVE = BASE + "Skolary/archive/"
 PWA_COMMIT_API = API + "Skolary/git/commits/"
+NATIVE_TAG_API = API + "Skolary/git/ref/tags/"
+NATIVE_SOURCE_LINK = re.compile(
+    r'<a class="text-link" href="(?P<url>[^"]*)">'
+    r'Android(?:-/Windows-Quellcode| / Windows source) \(b(?P<build>\d+)\) · ZIP ↓</a>'
+)
 # Exact edit contract: never rewrite unfamiliar markup. Semantic anchor discovery
 # below is independent of formatting and must succeed before using this regex.
 PWA_SOURCE_LINK = re.compile(
@@ -33,6 +38,8 @@ PWA_SOURCE_LINK = re.compile(
 
 def fetch(url, api=False):
     headers = {"User-Agent": "JStudios-release-audit/1.0", "Accept": "application/vnd.github+json" if api else "*/*"}
+    if url == PWA_METADATA:
+        headers["Accept"] = "application/vnd.github.raw+json"
     if api and os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as r:
@@ -56,7 +63,22 @@ def release(repo, fetcher=fetch):
     r = json.loads(fetcher(API+repo+"/releases/latest", True))
     require(r.get("draft") is False and r.get("prerelease") is False, repo+": not a published stable release")
     tag = r["tag_name"]
-    require(re.fullmatch(r"(?:v"+SEMVER+r"|pilot-b\d+)", tag), repo+": unknown release tag format")
+    if repo == "Skolary" and tag.startswith("pilot-b"):
+        # GitHub latest can point to the OTA migration channel even when a
+        # public Stable release exists. Prefer the highest published stable build.
+        stable = []
+        page = 1
+        while True:
+            batch = json.loads(fetcher(API+repo+f"/releases?per_page=100&page={page}", True))
+            require(isinstance(batch,list), "Skolary: invalid release list")
+            stable.extend(x for x in batch if re.fullmatch(r"stable-b\d+",x.get("tag_name",""))
+                          and x.get("draft") is False and x.get("prerelease") is False)
+            if len(batch)<100: break
+            page += 1
+        if stable:
+            r = max(stable,key=lambda x:int(x["tag_name"][8:]))
+            tag = r["tag_name"]
+    require(re.fullmatch(r"(?:v"+SEMVER+r"|(?:pilot|stable)-b\d+)", tag), repo+": unknown release tag format")
     require(repo == "Skolary" or tag.startswith("v"), repo+": unexpected tag")
     assets = {}
     for a in r["assets"]:
@@ -79,13 +101,35 @@ def release(repo, fetcher=fetch):
         require(n in sums and a["digest"]=="sha256:"+sums[n], repo+": digest mismatch: "+n)
         return dict(name=n, sha256=sums[n], **a)
     if repo == "Skolary":
-        android=asset(r"Skolary-v"+SEMVER+r"-b\d+-Android-arm64\.apk")
-        windows=asset(r"Skolary-v"+SEMVER+r"-b\d+-Windows-x64-Setup\.exe")
-        m=re.fullmatch(r"Skolary-v("+SEMVER+r")-b(\d+)-Android-arm64\.apk",android["name"])
-        v,b=m.groups()
-        require(windows["name"]==f"Skolary-v{v}-b{b}-Windows-x64-Setup.exe", "Skolary native versions differ")
-        require(tag in (f"pilot-b{b}",f"v{v}"), "Skolary tag/build mismatch")
-        return dict(tag=tag, version=v, build=b, assets=[android,windows], checksums=assets["SHA256SUMS.txt"]["url"])
+        if tag.startswith("stable-b") and any(re.fullmatch(r"Skolary-(?:android-arm64|windows-x64)-[0-9a-f]{64}\.(?:apk|exe)", n) for n in assets):
+            android=asset(r"Skolary-android-arm64-[0-9a-f]{64}\.apk")
+            windows=asset(r"Skolary-windows-x64-[0-9a-f]{64}\.exe")
+            for a in (android,windows):
+                require(a["name"].rsplit("-",1)[1].split(".")[0]==a["sha256"],
+                        "Skolary: content-addressed asset name/digest mismatch")
+            m=re.fullmatch(r"Skolary v("+SEMVER+r") b(\d+)\s*[-–—]\s*Stable OTA",r.get("name",""))
+            require(m, "Skolary: invalid Stable release version title")
+            v,b=m.groups()
+        else:
+            android=asset(r"Skolary-v"+SEMVER+r"-b\d+-Android-arm64\.apk")
+            windows=asset(r"Skolary-v"+SEMVER+r"-b\d+-Windows-x64-Setup\.exe")
+            m=re.fullmatch(r"Skolary-v("+SEMVER+r")-b(\d+)-Android-arm64\.apk",android["name"])
+            v,b=m.groups()
+            require(windows["name"]==f"Skolary-v{v}-b{b}-Windows-x64-Setup.exe", "Skolary native versions differ")
+        require(tag in (f"pilot-b{b}",f"stable-b{b}",f"v{v}"), "Skolary tag/build mismatch")
+        result=dict(tag=tag, version=v, build=b, assets=[android,windows], checksums=assets["SHA256SUMS.txt"]["url"])
+        if tag.startswith("stable-b"):
+            ref=json.loads(fetcher(NATIVE_TAG_API+tag,False))
+            obj=ref.get("object",{})
+            commit=obj.get("sha")
+            require(ref.get("ref")=="refs/tags/"+tag and obj.get("type")=="commit"
+                    and isinstance(commit,str) and re.fullmatch(r"[0-9a-f]{40}",commit),
+                    "Skolary: invalid public Stable source tag")
+            resolved=json.loads(fetcher(PWA_COMMIT_API+commit,False))
+            require(isinstance(resolved,dict) and resolved.get("sha")==commit,
+                    "Public Stable source commit did not resolve exactly")
+            result["source_archive"]=PWA_ARCHIVE+commit+".zip"
+        return result
     require(re.fullmatch(r"v"+SEMVER,tag), "LensLink tag invalid")
     v=tag[1:]
     escaped=re.escape(v)
@@ -184,7 +228,7 @@ def pwa(fetcher=fetch):
 
 def pwa_source(web, fetcher=fetch):
     """Read the authoritative public source record; never infer it from a tag."""
-    meta=json.loads(fetcher(PWA_METADATA))
+    meta=json.loads(fetcher(PWA_METADATA,True))
     require(isinstance(meta,dict), "Invalid PWA source metadata")
     require(meta.get("version")==web["version"] and str(meta.get("build"))==web["build"],
             "PWA source metadata does not match live version/build")
@@ -224,6 +268,11 @@ def audit(site, fetcher=fetch):
     for p,label in [(home,"homepage"),(ll,"LensLink")]:
         expect("v"+lens["version"] in p.text,label+": stale LensLink version")
     expect("v"+lens["android_version"] in ll.text,"LensLink: stale Android companion version")
+    if native["tag"].startswith("stable-b"):
+        expect(BASE+"Skolary/releases/tag/"+native["tag"] in sk.links,"Skolary: missing Stable release notes")
+        matches=list(NATIVE_SOURCE_LINK.finditer((site/"skolary/index.html").read_text(encoding="utf-8")))
+        expect(len(matches)==1 and matches[0]["url"]==native["source_archive"] and matches[0]["build"]==native["build"],
+               "Skolary: Stable native source link differs")
     expect("https://skolary-jstudios.pages.dev/private-preview/" in sk.links,"Skolary: missing PWA link")
     expect(not any("/MetaClear/releases/" in x or "/Skolary-Private" in x for p in (home,sk,ll,mc) for x in p.links),"Private release link in public pages")
     for rel in ["skolary/index.html"]+(["en/skolary/index.html"] if (site/"en/index.html").is_file() else []):

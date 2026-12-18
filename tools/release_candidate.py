@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse, datetime, difflib, json, os, re, shutil, sys, tempfile
 from pathlib import Path
-from release_audit import audit, require, BASE, fetch, managed_pwa_source, PWA_ARCHIVE
+from release_audit import audit, require, BASE, fetch, managed_pwa_source, PWA_ARCHIVE, NATIVE_SOURCE_LINK
 
 ROOT=Path(__file__).resolve().parents[1]
 META_KEYS=('skolary_native','skolary_pwa','lenslink')
@@ -83,7 +83,7 @@ def render_files(site,old,new,pwa_source=None):
     # Immutable stable release tags must not silently acquire different binaries.
     for a,z in [(n,N),(l,L)]:
         if a['tag']==z['tag']:
-            require(a['assets']==z['assets'] and a['checksums']==z['checksums'],'Published release assets changed under the same tag')
+            require(a['assets']==z['assets'] and a['checksums']==z['checksums'] and a.get('source_archive')==z.get('source_archive'),'Published release assets changed under the same tag')
     # Reject unexpected rollback rather than silently promoting an older release.
     for a,z in [(n,N),(w,W),(l,L)]:
         require(tuple(map(int,z['version'].split('.')))>=tuple(map(int,a['version'].split('.'))),'Release version regressed')
@@ -108,6 +108,16 @@ def render_files(site,old,new,pwa_source=None):
         s=exact(s,f'Release Notes v{n["version"]} ↗',f'Release Notes v{N["version"]} ↗')
         s=update_schema(s,'Skolary',f'{n["version"]} (Android, Windows); {w["version"]} (Web)',f'{N["version"]} (Android, Windows); {W["version"]} (Web)')
         s=update_urls(s,'Skolary',n,N)
+        if N.get("source_archive"):
+            matches=list(NATIVE_SOURCE_LINK.finditer(s))
+            require(len(matches)==1,"Missing or ambiguous native source link")
+            m=matches[0]
+            require(m["build"]==n["build"] and re.fullmatch(re.escape(PWA_ARCHIVE)+r"[0-9a-f]{40}\.zip",m["url"])
+                    and (not n.get("source_archive") or m["url"]==n["source_archive"]),
+                    "Unexpected existing native source link")
+            replacement=m[0].replace(m["url"],N["source_archive"],1).replace(
+                "(b"+n["build"]+")","(b"+N["build"]+")",1)
+            s=s[:m.start()]+replacement+s[m.end():]
         if pwa_source is not None:
             s=update_pwa_source(s,w,W,pwa_source)
         files[rel]=s

@@ -1,7 +1,7 @@
 from pathlib import Path
 import copy, json, shutil, tempfile, unittest, re
 from release_candidate import render_files, generate, load_state, unified, META_KEYS, update_pwa_source
-from release_audit import audit, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE, PWA_SOURCE_LINK, PWA_COMMIT_API
+from release_audit import audit, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE, PWA_SOURCE_LINK, PWA_COMMIT_API, NATIVE_TAG_API
 from test_release_audit import fake_release, fake_pwa_metadata
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -21,7 +21,7 @@ class CandidateTest(unittest.TestCase):
             r,_=fake_release('Skolary','pilot-b'+b,[f'Skolary-v{v}-b{b}-Android-arm64.apk',f'Skolary-v{v}-b{b}-Windows-x64-Setup.exe'])
             from release_audit import release
             data,sums=fake_release('Skolary','pilot-b'+b,[a['name'] for a in r['assets'][:-1]])
-            n=release('Skolary',lambda u,api=False:json.dumps(data).encode() if api else sums)
+            n=release('Skolary',lambda u,api=False:b"[]" if "/releases?" in u else json.dumps(data).encode() if api else sums)
             x['skolary_native']=n
         if web:
             w=x['skolary_pwa'];w.update(version=bump(w['version']),build=str(int(w['build'])+1))
@@ -30,7 +30,7 @@ class CandidateTest(unittest.TestCase):
             data,sums=fake_release('LensLink','v'+v,[f'LensLink-{v}-x64-setup.exe',f'LensLink-{v}-windows-x64-portable.zip',f'LensLink-{v}-source.zip',f'LensLink-{av}-android.apk'])
             data['published_at']='2027-01-02T10:00:00Z'
             from release_audit import release
-            x['lenslink']=release('LensLink',lambda u,api=False:json.dumps(data).encode() if api else sums)
+            x['lenslink']=release('LensLink',lambda u,api=False:b"[]" if "/releases?" in u else json.dumps(data).encode() if api else sums)
         return x
     def test_noop_preserves_exact_source(self):
         f=render_files(SITE,self.old,self.old)
@@ -95,6 +95,7 @@ class CandidateTest(unittest.TestCase):
         lr['published_at']='2027-01-02T10:00:00Z'
         w=self.old['skolary_pwa'];web={'version':bump(w['version']),'build_number':str(int(w['build'])+1)}
         def fetch(url,api=False):
+            if url==API+"Skolary/releases?per_page=100&page=1":return b"[]"
             if url==PWA:return json.dumps(web).encode()
             if url==PWA_METADATA:return json.dumps(fake_pwa_metadata(web)).encode()
             if url==PWA_COMMIT_API+"a"*40:
@@ -121,6 +122,8 @@ class CandidateTest(unittest.TestCase):
         def public(meta,repo):
             data={"draft":False,"prerelease":False,"tag_name":meta["tag"],
                   "published_at":meta.get("published_at","2026-12-01T21:13:08Z")}
+            if meta["tag"].startswith("stable-b"):
+                data["name"]=f'Skolary v{meta["version"]} b{meta["build"]} – Stable OTA'
             sums="".join(a["sha256"]+"  "+a["name"]+"\n" for a in meta["assets"]).encode()
             import hashlib
             data["assets"]=[dict(name=a["name"],size=a["size"],digest=a["digest"],
@@ -132,10 +135,18 @@ class CandidateTest(unittest.TestCase):
         nr,ns=public(n,"Skolary");lr,ls=public(l,"LensLink")
         web={"version":w["version"],"build_number":w["build"]}
         commit="f"*40
+        native_commit=n.get("source_archive","").removeprefix(PWA_ARCHIVE).removesuffix(".zip")
         source=fake_pwa_metadata(web,commit)
         def fetch(url,api=False):
+            if url==API+"Skolary/releases?per_page=100&page=1":return b"[]"
             if url==PWA:return json.dumps(web).encode()
             if url==PWA_METADATA:return json.dumps(source).encode()
+            if url==NATIVE_TAG_API+n["tag"]:
+                self.assertFalse(api)
+                return json.dumps({"ref":"refs/tags/"+n["tag"],"object":{"type":"commit","sha":native_commit}}).encode()
+            if native_commit and url==PWA_COMMIT_API+native_commit:
+                self.assertFalse(api)
+                return json.dumps({"sha":native_commit}).encode()
             if url==PWA_COMMIT_API+commit:
                 self.assertFalse(api)
                 return json.dumps({"sha":commit}).encode()
