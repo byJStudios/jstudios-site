@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from release_audit import audit, release, checksums, pwa, pwa_source, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE, PWA_COMMIT_API, managed_pwa_source
+from release_audit import audit, release, checksums, pwa, pwa_source, API, BASE, PWA, PWA_METADATA, PWA_ARCHIVE, PWA_COMMIT_API, NATIVE_TAG_API, managed_pwa_source
 
 def fake_release(repo, tag, names):
     sums = "".join(hashlib.sha256(n.encode()).hexdigest()+"  "+n+"\n" for n in names).encode()
@@ -25,9 +25,13 @@ class ReleaseAuditTest(unittest.TestCase):
     def setUp(self):
         self.native,self.nsum=fake_release("Skolary","pilot-b83",["Skolary-v1.0.3-b83-Android-arm64.apk","Skolary-v1.0.3-b83-Windows-x64-Setup.exe"])
         self.lens,self.lsum=fake_release("LensLink","v0.1.1",["LensLink-0.1.1-x64-setup.exe","LensLink-0.1.1-windows-x64-portable.zip","LensLink-0.1.1-source.zip","LensLink-0.1.0-android.apk"])
+        self.stable=[]
         self.web={"version":"1.0.4","build_number":"84"}
         self.source=fake_pwa_metadata(self.web)
     def fetch(self,url,api=False):
+        if url==API+"Skolary/releases?per_page=100&page=1":return json.dumps(self.stable).encode()
+        if url.startswith(NATIVE_TAG_API):
+            return json.dumps({"ref":"refs/tags/"+url.removeprefix(NATIVE_TAG_API),"object":{"type":"commit","sha":self.source["source_commit"]}}).encode()
         if url==PWA: return json.dumps(self.web).encode()
         if url==PWA_METADATA: return json.dumps(self.source).encode()
         if url==PWA_COMMIT_API+self.source.get("source_commit",""):
@@ -36,10 +40,40 @@ class ReleaseAuditTest(unittest.TestCase):
         for repo,release_data,sums in [("Skolary",self.native,self.nsum),("LensLink",self.lens,self.lsum)]:
             if url==API+repo+"/releases/latest": return json.dumps(release_data).encode()
             if url==BASE+repo+"/releases/download/"+release_data["tag_name"]+"/SHA256SUMS.txt": return sums
+        if self.stable and url==BASE+"Skolary/releases/download/"+self.stable[0]["tag_name"]+"/SHA256SUMS.txt":return self.stable_sums
         raise AssertionError("Unexpected network request "+url)
     def test_native_web_split(self):
         self.assertEqual(release("Skolary",self.fetch)["version"],"1.0.3")
         self.assertEqual(pwa(self.fetch),{"version":"1.0.4","build":"84"})
+    def test_stable_preferred_over_latest_pilot(self):
+        stable,sums=fake_release("Skolary","stable-b83",["Skolary-v1.0.3-b83-Android-arm64.apk","Skolary-v1.0.3-b83-Windows-x64-Setup.exe"])
+        self.stable=[stable];self.stable_sums=sums
+        actual=release("Skolary",self.fetch)
+        self.assertEqual(actual["tag"],"stable-b83")
+        self.assertEqual(actual["source_archive"],PWA_ARCHIVE+"a"*40+".zip")
+        stable["draft"]=True
+        self.assertEqual(release("Skolary",self.fetch)["tag"],"pilot-b83")
+
+    def test_content_addressed_stable_assets(self):
+        import hashlib
+        names=["Skolary-android-arm64-"+"a"*64+".apk","Skolary-windows-x64-"+"b"*64+".exe"]
+        stable,_=fake_release("Skolary","stable-b96",names)
+        stable["name"]="Skolary v1.1.0 b96 – Stable OTA"
+        sums="".join(h*64+"  "+n+"\n" for h,n in zip("ab",names)).encode()
+        for a,h in zip(stable["assets"],"ab"):a["digest"]="sha256:"+h*64
+        stable["assets"][-1]["digest"]="sha256:"+hashlib.sha256(sums).hexdigest()
+        self.stable=[stable];self.stable_sums=sums
+        result=release("Skolary",self.fetch)
+        self.assertEqual((result["version"],result["build"],result["tag"]),("1.1.0","96","stable-b96"))
+        stable["name"]="Skolary v1.1.0 b95 – Stable OTA"
+        with self.assertRaisesRegex(ValueError,"tag/build"):release("Skolary",self.fetch)
+        stable["name"]="Skolary v1.1.0 b96 – Stable OTA"
+        bad=sums.replace(b"a"*64,b"c"*64,1)
+        self.stable_sums=bad
+        stable["assets"][0]["digest"]="sha256:"+"c"*64
+        stable["assets"][-1]["digest"]="sha256:"+hashlib.sha256(bad).hexdigest()
+        with self.assertRaisesRegex(ValueError,"name/digest"):release("Skolary",self.fetch)
+
     def test_companion_independent(self):
         self.assertEqual(release("LensLink",self.fetch)["android_version"],"0.1.0")
     def test_reject_prerelease(self):
